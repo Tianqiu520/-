@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>华恩遗信</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Microsoft YaHei', sans-serif;
+}
+
+body {
+    background: #1a1a1d;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+    overflow: hidden;
+    background: url(https://picsum.photos/1920/1080?random=1) center/cover fixed;
+    position: relative;
+}
+
+/* ========= 1. 开机/锁屏页面 ========= */
+#bootScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: none; /* 默认隐藏，彻底解决闪烁！ */
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: opacity 0.5s;
+}
+
+.login-card {
+    background: rgba(30, 30, 40, 0.9);
+    padding: 30px 40px;
+    border-radius: 30px;
+    text-align: center;
+    width: 320px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    background: url('miao.jpg') center/cover;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    border: 3px solid #ffaa66;
+}
+
+.hint-text {
+    color: #ccc;
+    margin-bottom: 20px;
+    font-size: 14px;
+    background: #222;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 30px;
+}
+
+.pwd-field {
+    width: 100%;
+    padding: 10px;
+    background: #2c2c34;
+    border: none;
+    border-radius: 40px;
+    color: white;
+    text-align: center;
+    font-size: 16px;
+    outline: none;
+}
+
+.login-btn {
+    margin-top: 20px;
+    background: #3b82f6;
+    border: none;
+    padding: 8px;
+    width: 100%;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.error-msg {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ff8888;
+    height: 20px;
+}
+
+/* ========= 主桌面（默认显示！） ========= */
+#mainDesktop {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+/* 左侧垂直图标栏 */
+.left-icons {
+    position: fixed;
+    left: 20px;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    z-index: 100;
+}
+
+.icon {
+    width: 70px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.icon:hover { transform: scale(1.05); }
+.icon-img {
+    width: 55px;
+    height: 55px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+.icon-name {
+    margin-top: 6px;
+    font-size: 11px;
+    text-shadow: 0 1px 2px black;
+}
+
+/* 中央搜索栏 */
+.center-search {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 460px;
+    z-index: 10;
+}
+.search-input {
+    width: 100%;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 60px;
+    font-size: 16px;
+    outline: none;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    backdrop-filter: blur(4px);
+    text-align: center;
+    border: 1px solid #aaa;
+}
+.search-input:focus {
+    border-color: #ffaa44;
+}
+
+/* 底部导航栏 */
+.bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    padding: 12px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    font-family: monospace;
+    z-index: 99;
+}
+
+/* 窗口 */
+.window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 580px;
+    max-width: 85vw;
+    max-height: 70vh;
+    background: #111;
+    color: #ddd;
+    border-radius: 16px;
+    box-shadow: 0 0 40px #000;
+    padding: 20px;
+    overflow-y: auto;
+    display: none;
+    line-height: 1.8;
+    z-index: 1000;
+    border: 1px solid #333;
+}
+.window.show {
+    display: block;
+}
+.close {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    color: #ff5555;
+    font-size: 24px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #333;
+}
+.content {
+    font-size: 15px;
+}
+input.pwd {
+    padding: 8px 12px;
+    margin: 10px 0;
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 6px;
+    width: 70%;
+}
+button {
+    padding: 8px 14px;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.secret-story {
+    background: #1a1a22;
+    padding: 14px;
+    border-radius: 12px;
+    margin-top: 12px;
+    border-left: 4px solid #ffaa66;
+}
+.bold {
+    font-weight: bold;
+    background: #2a2a3a;
+    padding: 0 4px;
+    border-radius: 6px;
+    display: inline-block;
+}
+</style>
+</head>
+<body>
+
+<!-- 开机密码界面 -->
+<div id="bootScreen">
+    <div class="login-card">
+        <div class="avatar"></div>
+        <div class="hint-text">🔒 我最喜欢的动物</div>
+        <input type="password" id="bootPwd" class="pwd-field" placeholder="请输入密码" autocomplete="off">
+        <button class="login-btn" id="unlockBtn">解锁桌面</button>
+        <div class="error-msg" id="bootError"></div>
+    </div>
+</div>
+
+<!-- 主桌面 -->
+<div id="mainDesktop">
+    <div class="left-icons">
+        <div class="icon" id="wechatIcon">
+            <div class="icon-img">💬</div>
+            <div class="icon-name">微信</div>
+        </div>
+        <div class="icon" id="weiboIcon">
+            <div class="icon-img">📢</div>
+            <div class="icon-name">微博</div>
+        </div>
+        <div class="icon" id="emailIcon">
+            <div class="icon-img">✉️</div>
+            <div class="icon-name">邮箱</div>
+        </div>
+        <div class="icon" id="folderIcon">
+            <div class="icon-img">📁</div>
+            <div class="icon-name">文件夹</div>
+        </div>
+    </div>
+
+    <div class="center-search">
+        <input class="search-input" id="globalSearch" placeholder="回车搜索关键词" onkeydown="if(event.key=='Enter') handleSearch()">
+    </div>
+
+    <div class="bottom-bar">2014年1月26日</div>
+
+    <div class="window" id="pc">
+        <div class="close" onclick="closeAll()">×</div>
+        <div class="title">华恩大学</div>
+        <div class="content">用户：易然<br>欢迎回来。</div>
+    </div>
+
+    <div class="window" id="wx">
+        <div class="close" onclick="closeAll()">×</div>
+        <div class="title">微信</div>
+        <div class="content">正在跳转至 wechat.html ...</div>
+    </div>
+
+    <div class="window" id="wb">
+        <div class="close" onclick="closeAll()">×</div>
+        <div class="title">微博</div>
+        <div class="content">正在跳转至 weibodenglu.html ...</div>
+    </div>
+
+    <div class="window" id="mail">
+        <div class="close" onclick="closeAll()">×</div>
+        <div class="title">华恩邮箱</div>
+        <div class="content">正在跳转至 youxianglogin1.html ...</div>
+    </div>
+
+    <div class="window" id="folder">
+        <div class="close" onclick="closeAll()">×</div>
+        <div class="title">加密文件夹</div>
+        <div class="content">
+            <input type="password" class="pwd" id="folderPwdInput" placeholder="访问密钥" autocomplete="off">
+            <button onclick="checkFolderPassword()">打开</button>
+            <div id="folderSecretContent" style="margin-top:16px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bootDiv = document.getElementById('bootScreen');
+    const mainDesktop = document.getElementById('mainDesktop');
+    const bootPwd = document.getElementById('bootPwd');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const bootError = document.getElementById('bootError');
+
+    const CORRECT_BOOT_PWD = "cat";
+
+    // 页面加载：彻底解决闪烁
+    document.addEventListener('DOMContentLoaded', function() {
+        const isUnlocked = localStorage.getItem('systemUnlocked') === 'true';
+        
+        // 已解锁 → 直接显示桌面，不显示密码界面
+        if (isUnlocked) {
+            bootDiv.style.display = 'none';
+            mainDesktop.style.display = 'flex';
+        } else {
+            // 未解锁 → 显示密码界面，隐藏桌面
+            bootDiv.style.display = 'flex';
+            mainDesktop.style.display = 'none';
+        }
+    });
+
+    // 解锁逻辑
+    function unlockSystem() {
+        if (bootPwd.value === CORRECT_BOOT_PWD) {
+            localStorage.setItem('systemUnlocked', 'true');
+            bootDiv.style.display = 'none';
+            mainDesktop.style.display = 'flex';
+        } else {
+            bootError.innerText = '密码错误';
+            bootPwd.value = '';
+        }
+    }
+
+    unlockBtn.addEventListener('click', unlockSystem);
+    bootPwd.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') unlockSystem();
+    });
+
+    // 窗口管理
+    let currentWindow = null;
+    function closeAll() {
+        if (currentWindow) {
+            currentWindow.classList.remove('show');
+            currentWindow = null;
+        }
+        document.querySelectorAll('.window').forEach(win => win.classList.remove('show'));
+    }
+    function openWin(id) {
+        closeAll();
+        const win = document.getElementById(id);
+        if (win) {
+            win.classList.add('show');
+            currentWindow = win;
+        }
+    }
+
+    // 图标跳转
+    document.getElementById('wechatIcon').addEventListener('click', () => {
+        location.href = "wechat.html";
+    });
+    document.getElementById('weiboIcon').addEventListener('click', () => {
+        location.href = "weibodenglu.html";
+    });
+    document.getElementById('emailIcon').addEventListener('click', () => {
+        location.href = "youxianglogin1.html";
+    });
+    document.getElementById('folderIcon').addEventListener('click', () => {
+        document.getElementById('folderSecretContent').innerHTML = '';
+        document.getElementById('folderPwdInput').value = '';
+        openWin('folder');
+    });
+
+    // 加密文件夹
+    const ENCRYPT_PWD = "yiranyishuyibeizi";
+    function checkFolderPassword() {
+        const inputPwd = document.getElementById('folderPwdInput').value;
+        const contentDiv = document.getElementById('folderSecretContent');
+        if (inputPwd === ENCRYPT_PWD) {
+            contentDiv.innerHTML = `
+                <div class="secret-story">
+                    <p>小媛，当我看到他的那一刻我就知道他绝对不是一个好人，平日里和善的笑容全是刻意伪装，温柔的表象下，藏着不为人的肮脏，伤害了一个又一个的女性。</p>
+                    <p style="margin-top:12px">没想到他会对我的妹妹下手，那天我开完家长会我就花时间调查这个男人，发现了这个网站里，它的每个“房间”都有成百上千个人，有几百个女性受到了偷拍和侵害，他们在“房间”里污言秽语，逼迫受害人做不堪下流的事，知道这一切之后我就打电话告诉易舒不要信任任何人，尤其是她的班主任，让她保护好自己，她说以为老师只是喜欢自己，你知道我听到这些的时候我有多痛苦，她是我唯一的家人，我绝对不允许她受到任何伤害。</p>
+                    <p style="margin-top:12px">我花了很多时间才把这个网站销毁，销毁后我才开始想怎么样对付这个男人。</p>
+                    <p style="margin-top:12px">不过，我的相机是直接上传<span class="bold">云端</span>的，这样也好，能记录下他痛苦的样子。</p>
+                </div>
+            `;
+            document.getElementById('folderPwdInput').value = '';
+        } else {
+            contentDiv.innerHTML = '';
+            document.getElementById('folderPwdInput').value = '';
+        }
+    }
+
+    // 搜索
+    function handleSearch() {
+        const keyword = document.getElementById('globalSearch').value.trim();
+        if (keyword === "") return;
+        let target = null;
+        if (keyword === "梧望园") target = "wuwangyuan.html";
+        else if (keyword === "邱汲村") target = "qiujicun.html";
+        else if (keyword === "华恩一中") target = "guanwang.html";
+        else if (keyword === "大Z购物平台") target = "Zroom.html";
+        else if (keyword === "云端") target = "yunduan.html";
+        
+        if (target) location.href = target;
+        else alert("未找到结果");
+        document.getElementById('globalSearch').value = '';
+    }
+</script>
+</body>
+</html>
