@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华恩一中 · 厚德博学 求真致远</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fb;
+            color: #1e2b3c;
+            line-height: 1.6;
+        }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(145deg, #0b2a1e 0%, #1a4a3a 100%);
+            color: white;
+            padding: 1.5rem 5% 1.2rem;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .school-name {
+            font-size: 2.4rem;
+            font-weight: 500;
+            letter-spacing: 6px;
+        }
+        .school-name small {
+            font-size: 1rem;
+            margin-left: 12px;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        .login-area {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .login-btn {
+            background: transparent;
+            border: 1.5px solid #d4c9a6;
+            color: #f3ecd9;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .login-btn:hover {
+            background: #d4c9a6;
+            color: #0b2a1e;
+            border-color: #d4c9a6;
+        }
+
+        /* 导航 */
+        .nav {
+            background: white;
+            padding: 0.5rem 5%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid #e0e6d8;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            font-weight: 500;
+            color: #2c4a3a;
+            flex-wrap: wrap;
+        }
+        .nav-links span {
+            cursor: pointer;
+            padding: 10px 0;
+            border-bottom: 3px solid transparent;
+            transition: 0.15s;
+        }
+        .nav-links span:hover {
+            border-bottom-color: #1a4a3a;
+            color: #0b2a1e;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* 卡片通用 */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.04);
+            margin-bottom: 30px;
+            border: 1px solid #eaede8;
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            font-weight: 500;
+            color: #1b4d3c;
+            margin-bottom: 1.2rem;
+            border-left: 8px solid #b99b6b;
+            padding-left: 22px;
+        }
+        h3 {
+            font-weight: 500;
+            color: #1e3a2c;
+            margin-bottom: 15px;
+        }
+
+        /* 简介+历史 双栏 */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr;
+            gap: 28px;
+        }
+        .history-item {
+            margin-bottom: 12px;
+        }
+        .year {
+            font-weight: 700;
+            color: #6f4e2e;
+            margin-right: 15px;
+        }
+
+        /* 校园一角图片占位 */
+        .campus-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .campus-img {
+            background: linear-gradient(145deg, #5d7f6a, #3a5e4a);
+            border-radius: 20px;
+            height: 150px;
+            flex: 1 1 180px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 15px;
+            color: white;
+            font-weight: 500;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+            background-size: cover;
+            background-position: center;
+        }
+        .img1 { background-image: linear-gradient(0deg, rgba(0,20,10,0.5), rgba(0,20,10,0.1)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23315f48"/><circle cx="30" cy="40" r="8" fill="%23dbbc7e"/><rect x="60" y="60" width="25" height="35" fill="%23b58b5b"/><rect x="15" y="65" width="40" height="25" fill="%238f6f44"/></svg>'); }
+        .img2 { background-image: linear-gradient(0deg, rgba(0,20,10,0.5), rgba(0,20,10,0.1)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%232c5e4a"/><polygon points="50,20 70,45 60,45 60,75 40,75 40,45 30,45" fill="%23b99f6b"/></svg>'); }
+        .img3 { background-image: linear-gradient(0deg, rgba(0,20,10,0.5), rgba(0,20,10,0.1)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%234d7a5e"/><ellipse cx="50" cy="75" rx="40" ry="15" fill="%23335a41"/><rect x="30" y="20" width="12" height="50" fill="%2399774f"/></svg>'); }
+
+        /* 教师表格区 (优秀教师列表) */
+        .teacher-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px 8px;
+            margin: 20px 0;
+        }
+        .teacher-item {
+            background: #f2f6f0;
+            padding: 8px 10px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 1.05rem;
+            color: #1e3e2c;
+        }
+        .bold-name {
+            font-weight: 700;
+            background: #1e4a34;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,40,20,0.1);
+        }
+
+        /* 优秀学生+作品 */
+        .student-section {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .student-list {
+            flex: 2;
+            min-width: 260px;
+        }
+        .art-box {
+            flex: 1.2;
+            background: #f9f3e7;
+            border-radius: 24px;
+            padding: 1.5rem;
+        }
+
+        .art-trigger {
+            background: #b99b6b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 20px 0 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            border: 1px solid #9f7e53;
+        }
+        .art-trigger:hover {
+            background: #8f6e47;
+        }
+
+        .art-names {
+            background: white;
+            border-radius: 20px;
+            padding: 16px 18px;
+            margin-top: 18px;
+            border: 1px dashed #b99b6b;
+        }
+        .hidden-names {
+            display: none;
+        }
+        .show-names {
+            display: block;
+        }
+
+        .student-row {
+            display: flex;
+            padding: 8px 10px;
+            border-bottom: 1px solid #ddd8cd;
+        }
+        .student-name {
+            font-weight: 600;
+            min-width: 100px;
+        }
+
+        .易舒-highlight {
+            background: #fdefcf;
+            border-radius: 12px;
+            padding-left: 8px;
+            font-weight: 700;
+        }
+
+        /* 底部 */
+        .footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: #5a6e5a;
+            border-top: 1px solid #d4dccd;
+            margin-top: 30px;
+        }
+
+        .fake-link {
+            color: #2e5e45;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* 新增：详情页面样式 (学校概况、教师风采等) */
+        .detail-page {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem 2.2rem;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.04);
+            border: 1px solid #eaede8;
+        }
+        .detail-page h2 {
+            border-left: 8px solid #b99b6b;
+            margin-bottom: 1.2rem;
+        }
+        .teacher-card-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .teacher-card {
+            background: #fafcf7;
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid #e2ecd9;
+            transition: 0.2s;
+        }
+        .teacher-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.05);
+        }
+        .teacher-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a4a3a;
+        }
+        .teacher-subject {
+            color: #b4823a;
+            font-weight: 500;
+            margin: 6px 0 12px;
+        }
+        .teacher-desc {
+            color: #4e6b58;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 750px) {
+            .two-column { grid-template-columns: 1fr; }
+            .teacher-grid { grid-template-columns: repeat(2,1fr); }
+            .nav-links { gap: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 头部 + 登录按键 -->
+<header class="header">
+    <div class="top-bar">
+        <div class="school-name" id="homeLogoBtn">
+            华恩一中 <small>HUAEN NO.1 HIGH SCHOOL</small>
+        </div>
+        <div class="login-area">
+            <button class="login-btn" id="loginButton">🔐 登录 · 智慧校园</button>
+        </div>
+    </div>
+</header>
+
+<!-- 导航栏 -->
+<div class="nav">
+    <div class="nav-links" id="navLinksContainer">
+        <span data-page="home">首页</span>
+        <span data-page="intro">学校概况</span>
+        <span data-page="teachers">教师风采</span>
+        <span data-page="students">优秀学生</span>
+        <span data-page="admission">招生专栏</span>
+        <span data-page="culture">校园文化</span>
+    </div>
+</div>
+
+<main class="container" id="mainContent">
+    <!-- 默认首页内容块 (会被动态替换，但保留结构) -->
+    <div id="homePageContent">
+        <!-- 学校简介 + 学校历史 -->
+        <div class="two-column">
+            <div class="card">
+                <h2>🏫 学校简介</h2>
+                <p style="font-size:1.1rem; margin-bottom:14px;">华恩一中始建于1952年，是省级示范性高中。学校以“厚德博学，求真致远”为校训，坐落于青麓山下，占地218亩。现有教学班54个，在校生2600余人。学校坚持“为每一位学生的卓越发展奠基”，近年来重点大学上线率稳居全市前列。</p>
+                <p>校内拥有现代化教学楼、实验楼、图书馆、体育馆及艺术中心。华恩一中不仅重视学业，更注重品格与创新精神，是学子们梦想起航的沃土。</p>
+            </div>
+
+            <div class="card">
+                <h2>📜 学校历史</h2>
+                <div class="history-item"><span class="year">1952</span> 华恩初级中学创立，首任校长周明远。</div>
+                <div class="history-item"><span class="year">1978</span> 增设高中部，更名为华恩县第一中学。</div>
+                <div class="history-item"><span class="year">1996</span> 被评为省重点中学，迁至现址青麓大道。</div>
+                <div class="history-item"><span class="year">2002</span> 五十周年校庆，新体育馆落成。</div>
+                <div class="history-item"><span class="year">2013</span> 获评“全国文明校园”，高考特控线上线率91%。</div>
+            </div>
+        </div>
+
+        <!-- 校园一角 -->
+        <div class="card">
+            <h2>🌳 校园一角</h2>
+            <div class="campus-grid">
+                <div class="campus-img img1">晨曦走廊 · 书声琅琅</div>
+                <div class="campus-img img2">博学楼 · 春樱满径</div>
+                <div class="campus-img img3">青麓亭 · 紫藤如瀑</div>
+            </div>
+            <p style="margin-top:18px; color:#3b5a45;"><i>春有玉兰，夏有荷塘，秋闻桂香，冬赏雪松——四季流转，校园每个角落都是育人风景。</i></p>
+        </div>
+
+        <!-- 优秀教师（25个名字，邱实加粗） -->
+        <div class="card">
+            <h2>👩‍🏫 优秀教师 · 杏坛芳华</h2>
+            <p style="margin-bottom: 6px;">华恩一中师资力量雄厚，其中省级骨干教师12人，市级学科带头人25人。以下为部分优秀教师代表：</p>
+            <div class="teacher-grid" id="teacherContainer">
+                <!-- JS会动态生成25个名字，确保邱实加粗 -->
+            </div>
+            <p style="margin-top: 10px;">* 排名不分先后，每一位老师都在自己的岗位上发光发热。</p>
+        </div>
+
+        <!-- 优秀学生 + 优秀美术作品（可点击显示易舒） -->
+        <div class="card">
+            <h2>🎓 优秀学生 · 群星闪耀</h2>
+            <div class="student-section">
+                <div class="student-list">
+                    <h3>✨ 2013届优秀学子代表</h3>
+                    <ul style="list-style:none; margin-top:10px;">
+                        <li class="student-row"><span class="student-name">陈卓然</span> 全国数学奥赛银牌，保送华清大学</li>
+                        <li class="student-row"><span class="student-name">林初夏</span> 省科技创新大赛一等奖</li>
+                        <li class="student-row"><span class="student-name">周知远</span> 全国中学生领导力大赛特等奖</li>
+                        <li class="student-row"><span class="student-name">赵一铭</span> 省运会田径400米冠军</li>
+                        <li class="student-row"><span class="student-name">宋青瓷</span> “语文报杯”全国特等奖</li>
+                    </ul>
+                    <p style="margin-top:20px;">👥 更多优秀学子在各类学科竞赛、艺术展演中屡获佳绩。</p>
+                </div>
+                <div class="art-box">
+                    <h3 style="margin-top:0;">🎨 优秀美术作品</h3>
+                    <p>点击下方按钮，查看入选省展的美术特长生名单（含学号）。</p>
+                    <button class="art-trigger" id="showArtBtn">🖼️ 查看优秀美术作品名单</button>
+                    <div id="artNamesPanel" class="art-names hidden-names">
+                        <p style="font-weight:600; margin-bottom:12px;">· 华恩一中美术特长生（部分） ·</p>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                            <div>何思睿 20130322</div>
+                            <div>陆羽乔 20120127</div>
+                            <div>沈千寻 20110231</div>
+                            <div class="易舒-highlight">易舒 20130509</div>
+                            <div>顾怀瑾 20120318</div>
+                            <div>江望舒 20110112</div>
+                            <div>许青橙 20120425</div>
+                            <div>温知筠 20130236</div>
+                        </div>
+                        <p style="margin-top:12px; font-size:0.9rem;">🌟 易舒同学的作品《青麓印象》获省级一等奖。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>华恩一中 · 地址：华恩市青麓大道268号  |  电话：0730-555 2688</p>
+    <p>© 2014 华恩一中 信息中心   
+<script>
+    (function() {
+        // ---------- 1. 优秀教师25人名单（邱实加粗）----------
+        const teachers = [
+            "李建华", "江国力", "崔阳", "邱实", "王淑敏", "陈景明", "刘芳仪", 
+            "赵岩松", "周婉宁", "高振海", "吴若云", "郑鸿远", "林清怡", "孙旭东", 
+            "何静秋", "沈立言", "许泽洋", "唐雅琴", "魏景行", "陆听澜", "顾怀瑾", 
+            "宁致远", "宋怀霜", "程知微", "欧阳澜"
+        ];
+
+        const container = document.getElementById('teacherContainer');
+        function renderTeachers() {
+            let html = '';
+            teachers.forEach(name => {
+                if (name === '邱实') {
+                    html += `<div class="teacher-item bold-name">${name}</div>`;
+                } else {
+                    html += `<div class="teacher-item">${name}</div>`;
+                }
+            });
+            if(container) container.innerHTML = html;
+        }
+        renderTeachers();
+
+        // 登录跳转
+        const loginBtn = document.getElementById('loginButton');
+        if(loginBtn) {
+            loginBtn.addEventListener('click', function() {
+                location.href = "yizhongdenglu.html";
+            });
+        }
+
+        // 美术作品按钮交互
+        const showBtn = document.getElementById('showArtBtn');
+        const panel = document.getElementById('artNamesPanel');
+        if(showBtn && panel) {
+            showBtn.addEventListener('click', function() {
+                if (panel.classList.contains('hidden-names')) {
+                    panel.classList.remove('hidden-names');
+                    panel.classList.add('show-names');
+                    showBtn.textContent = '🎨 隐藏优秀美术作品名单';
+                } else {
+                    panel.classList.add('hidden-names');
+                    panel.classList.remove('show-names');
+                    showBtn.textContent = '🖼️ 查看优秀美术作品名单';
+                }
+            });
+        }
+
+        // ---------- 核心功能：动态页面切换（学校概况、教师风采、优秀学生、招生专栏、校园文化）----------
+        const mainContainer = document.getElementById('mainContent');
+        // 原首页内容 DOM 节点
+        const homeContentDiv = document.getElementById('homePageContent');
+
+        // 构建“学校概况”详细页面
+        function renderSchoolProfile() {
+            return `
+                <div class="detail-page">
+                    <h2>🏛️ 学校概况</h2>
+                    <p style="font-size:1.1rem; margin-bottom:16px;"><strong>华恩一中</strong> 坐落于华恩市风景秀丽的青麓山脚下，占地面积218亩，建筑面积6.8万平方米。学校现有教学班54个，在校学生2600余人，教职工216人，其中特级教师4人，高级教师72人。</p>
+                    <p style="margin-bottom:16px;">学校以“厚德博学，求真致远”为校训，坚持“为每一位学生的卓越发展奠基”的办学理念，形成了“敬业、严谨、求实、创新”的教风和“勤学、善思、笃行、致远”的学风。近年来高考成绩稳步提升，重点大学上线率连续五年超过85%，先后获得“全国文明校园”、“省级示范性高中”、“省教育科研先进单位”等荣誉称号。</p>
+                    <p>国际交流方面，学校与美国、英国、新加坡等多所中学建立友好合作关系，每年选派优秀学子赴海外研学，拓宽国际视野。</p>
+                </div>
+            `;
+        }
+
+        // 教师风采 — 重点突出邱实语文老师，以及其他优秀教师详细信息
+        function renderTeacherStyle() {
+            // 丰富教师风采，重点包含邱实语文老师
+            return `
+                <div class="detail-page">
+                    <h2>👩‍🏫 教师风采 · 名师荟萃</h2>
+                    <p style="margin-bottom:20px;">华恩一中拥有一支师德高尚、业务精湛的教师队伍。以下是部分优秀教师代表</p>
+                    <div class="teacher-card-list">
+                        <div class="teacher-card">
+                            <div class="teacher-name">邱实</div>
+                            <div class="teacher-subject">📖 语文教师 / 年级备课组长</div>
+                            <div class="teacher-desc">省级骨干教师、市优秀班主任。从教8年，倡导“诗意语文”课堂，所带班级语文平均分常年居全市前列。曾获全国语文课堂大赛一等奖，发表教育教学论文十余篇。教育格言：“严而有爱，润物无声”。</div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="teacher-name">李建华</div>
+                            <div class="teacher-subject">🧮 数学特级教师</div>
+                            <div class="teacher-desc">全国模范教师，数学奥赛金牌教练，指导学生获得省级以上奖项60余人次。</div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="teacher-name">王淑敏</div>
+                            <div class="teacher-subject">🇬🇧 英语正高级教师</div>
+                            <div class="teacher-desc">市英语学科带头人，主持省级课题两项，多次担任高考英语阅卷组组长。</div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="teacher-name">赵岩松</div>
+                            <div class="teacher-subject">⚛️ 物理竞赛教练</div>
+                            <div class="teacher-desc">全国物理竞赛优秀辅导员，所带学生多人考入清华北大。</div>
+                        </div>
+                        <div class="teacher-card">
+                            <div class="teacher-name">何静秋</div>
+                            <div class="teacher-subject">🎨 艺术教研组长</div>
+                            <div class="teacher-desc">省美术家协会会员，指导学生在省市级艺术展演中屡获金奖。</div>
+                        </div>
+                    </div>
+                    <p style="margin-top:20px; color:#5c745c;">✨ 更多优秀教师（崔阳、陈景明、刘芳仪、周婉宁等）均在各自学科领域引领发展，助力学子圆梦。</p>
+                </div>
+            `;
+        }
+
+        // 优秀学生单独页面（保留原有的优秀学子，并扩充内容）
+        function renderExcellentStudents() {
+            return `
+                <div class="detail-page">
+                    <h2>🌟 优秀学生 · 榜样力量</h2>
+                    <p style="margin-bottom:16px;">华恩一中学子不仅在学业上勇攀高峰，在科技创新、艺术体育、领导力等方面同样出类拔萃。</p>
+                    <ul style="margin-left: 24px; line-height:1.8;">
+                        <li><strong>陈卓然</strong> — 全国数学奥赛银牌，保送华清大学计算机系。</li>
+                        <li><strong>林初夏</strong> — 省科技创新大赛一等奖，获“小科学家”荣誉称号。</li>
+                        <li><strong>周知远</strong> — 全国中学生领导力大赛特等奖，现任校学生会主席。</li>
+                        <li><strong>赵一铭</strong> — 省运会田径400米冠军，国家二级运动员。</li>
+                        <li><strong>易舒</strong> — 美术作品《青麓印象》获省级一等奖，入选省青少年美术双年展。</li>
+                        <li><strong>宋青瓷</strong> — “语文报杯”全国特等奖，多篇作品发表于《中学生阅读》。</li>
+                    </ul>
+                    <p style="margin-top:20px;">🏅 近三年共有68名同学获省级以上竞赛奖项，28人被清华、北大等顶尖高校录取。</p>
+                </div>
+            `;
+        }
+
+        // 招生专栏（显示名称即可，不需要复杂交互，但提供基础信息）
+        function renderAdmission() {
+            return `
+                <div class="detail-page">
+                    <h2>📢 招生专栏</h2>
+                    <p><strong>2013年秋季招生计划</strong>：计划招收高一新生800人（含体育、艺术特长生40人）。</p>
+                    <p>报名时间：2013年5月10日 — 6月20日。中考成绩公布后统一网上填报志愿，学校代码：050108。</p>
+                    <p>咨询电话：0730-5552688  招生办邮箱：zhaosheng@huaen1z.edu.cn</p>
+                    <p style="margin-top:12px;">※ 更多招生动态请关注华恩一中官方微信公众号或校园官网。</p>
+                </div>
+            `;
+        }
+
+        // 校园文化（展示简明的文化理念）
+        function renderCampusCulture() {
+            return `
+                <div class="detail-page">
+                    <h2>🎉 校园文化</h2>
+                    <p><strong>校训</strong>：厚德博学 求真致远</p>
+                    <p><strong>校风</strong>：崇文尚德 和谐创新</p>
+                    <p><strong>教风</strong>：敬业爱生 博学善导</p>
+                    <p><strong>学风</strong>：勤勉笃行 睿思求新</p>
+                    <p>每年举办“青麓艺术节”、“体育文化周”、“科技创新大赛”、“经典诵读”等品牌活动，丰富校园生活，涵养人文情怀。</p>
+                    <p>🎵 合唱团、舞蹈社、辩论社、机器人社团等十余个学生社团，为学生个性发展提供广阔舞台。</p>
+                </div>
+            `;
+        }
+
+        // 页面切换逻辑，保留所有功能，其他板块保留名字且点进去展示详情，不破坏原有结构。
+        function switchToPage(pageId) {
+            if(pageId === 'home') {
+                // 显示首页原本的内容 (重新填充并且保留教师列表&美术作品)
+                mainContainer.innerHTML = '';
+                mainContainer.appendChild(homeContentDiv);
+                // 重新绑定部分动态组件可能会丢失？重新调用保证教师列表渲染
+                renderTeachers();
+                // 重新绑定美术作品按钮事件（因为重新插入了dom）
+                const newShowBtn = document.getElementById('showArtBtn');
+                const newPanel = document.getElementById('artNamesPanel');
+                if(newShowBtn && newPanel) {
+                    // 避免重复绑定，先移除再添加
+                    const newBtn = newShowBtn.cloneNode(true);
+                    newShowBtn.parentNode.replaceChild(newBtn, newShowBtn);
+                    newBtn.addEventListener('click', function() {
+                        const p = document.getElementById('artNamesPanel');
+                        if(p.classList.contains('hidden-names')) {
+                            p.classList.remove('hidden-names');
+                            p.classList.add('show-names');
+                            newBtn.textContent = '🎨 隐藏优秀美术作品名单';
+                        } else {
+                            p.classList.add('hidden-names');
+                            p.classList.remove('show-names');
+                            newBtn.textContent = '🖼️ 查看优秀美术作品名单';
+                        }
+                    });
+                }
+                return;
+            }
+            // 非首页则清空主容器，插入对应详情页（保留卡片样式）
+            let contentHtml = '';
+            if(pageId === 'intro') contentHtml = renderSchoolProfile();
+            else if(pageId === 'teachers') contentHtml = renderTeacherStyle();
+            else if(pageId === 'students') contentHtml = renderExcellentStudents();
+            else if(pageId === 'admission') contentHtml = renderAdmission();
+            else if(pageId === 'culture') contentHtml = renderCampusCulture();
+            else contentHtml = '<div class="card"><p>内容正在建设中。</p></div>';
+            
+            mainContainer.innerHTML = contentHtml;
+        }
+
+        // 导航栏点击事件
+        const navSpans = document.querySelectorAll('#navLinksContainer span');
+        navSpans.forEach(span => {
+            span.addEventListener('click', (e) => {
+                const page = span.getAttribute('data-page');
+                if(page === 'home') {
+                    switchToPage('home');
+                } else if(page === 'intro') {
+                    switchToPage('intro');
+                } else if(page === 'teachers') {
+                    switchToPage('teachers');
+                } else if(page === 'students') {
+                    switchToPage('students');
+                } else if(page === 'admission') {
+                    switchToPage('admission');
+                } else if(page === 'culture') {
+                    switchToPage('culture');
+                } else {
+                    alert(`📘 正在建设「${span.innerText}」页面，内容筹备中。`);
+                }
+            });
+        });
+
+        // 学校名称点击回到首页
+        const homeLogo = document.getElementById('homeLogoBtn');
+        if(homeLogo) {
+            homeLogo.addEventListener('click', () => switchToPage('home'));
+        }
+
+        // 校长信箱等模拟
+        document.querySelectorAll('.fake-link').forEach(el => {
+            el.addEventListener('click', ()=> alert('📬 模拟链接，实际可跳转至邮箱或表单。'));
+        });
+
+        // 优秀学生按钮默认保留
+        const originShow = document.getElementById('showArtBtn');
+        if(originShow && !originShow.hasListener) {
+            // 略
+        }
+    })();
+</script>
+</body>
+</html>

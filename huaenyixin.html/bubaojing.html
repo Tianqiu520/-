@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>案件详情</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color: #e6f7ff;
+        font-family: "Microsoft YaHei", sans-serif;
+        padding: 60px 40px;
+        line-height: 1.9;
+        overflow-y: auto;
+    }
+    /* 标题：二号字体 */
+    .title {
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeIn 1.2s ease forwards;
+    }
+    /* 正文：小三号 */
+    .content {
+        font-size: 15px;
+        color: #222;
+        margin-bottom: 22px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 1.2s ease forwards;
+    }
+    /* 逐段延迟 1 秒出现 */
+    .title { animation-delay: 0s; }
+    .content:nth-child(2)  { animation-delay: 1s; }
+    .content:nth-child(3)  { animation-delay: 2s; }
+    .content:nth-child(4)  { animation-delay: 3s; }
+    .content:nth-child(5)  { animation-delay: 4s; }
+    .content:nth-child(6)  { animation-delay: 5s; }
+    .content:nth-child(7)  { animation-delay: 6s; }
+    .content:nth-child(8)  { animation-delay: 7s; }
+
+    /* 结尾：一号字体 + 蓝色发光 */
+    .final {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 80px;
+        color: #1890ff;
+        text-shadow: 0 0 12px #1890ff, 0 0 24px #fff;
+        opacity: 0;
+        animation: fadeIn 1.5s ease 8s forwards;
+    }
+
+    /* 渐显动画 */
+    @keyframes fadeIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="title">独居男子屋内遇害身亡 警方连夜介入调查</div>
+    <div class="content">本报讯（记者 社会新闻通讯员）近日，我市辖区某居民小区内发生一起恶性刑事案件，一名长期独自居住的年轻男老师在自家卧室床上遭人持刀捅刺，失血过多不幸当场身亡。案发后早晨学校同校老师察觉异常报警，辖区公安、急救部门第一时间赶赴现场处置。</div>
+    <div class="content">据小区住户介绍，事发当晚深夜，楼栋内格外安静，有邻居听到屋内传来争执声响，随后很快归于沉寂，起初以为只是普通邻里纠纷并未在意。直至次日白天，需要上课的男老师未到教室，电话无法接通，察觉情况不对劲后立刻拨打报警电话求助。</div>
+    <div class="content">民警与急救人员抵达现场后，破门进入独居男子家中，在主卧床上发现该名男子，身上有明显锐器捅刺伤痕，经现场医护人员确认，男子早已失去生命体征，无任何抢救可能。现场勘查可见，屋内无明显大规模翻动痕迹，门窗完好无暴力撬动痕迹，初步判断熟人接触后作案可能性较大。</div>
+    <div class="content">据悉，遇害男子为独居生活，平日社交简单，很少与邻里往来，日常作息规律，人际关系较为单一。周边居民得知惨剧后人心惶惶，纷纷表示小区平日治安尚可，突发恶性伤人命案让人十分后怕，希望警方尽快查明真相。</div>
+    <div class="content">目前，公安机关已封锁案发现场，开展现场痕迹物证提取、周边监控调取、走访摸排住户等一系列侦查工作，案件具体作案动机、嫌疑人身份及详细事发经过仍在进一步全力侦办中，相关后续情况将适时发布。</div>
+    <div class="content">你看到这则新闻看向正在写代码的易然，合上了手机，她似乎没有经历这件事般自若。</div>
+    <div class="content">一周后，易然接受了警方的调查后她竟然平安无事地回来了，你虽然很惊讶，但并没有说什么，她走进宿舍，看向你勾起唇笑着告诉你，她的计划是完美的。</div>
+
+    <div class="final">本作完</div>
+</body>
+</html>

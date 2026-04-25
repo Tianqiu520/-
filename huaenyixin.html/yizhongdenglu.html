@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华恩一中 · 智慧校园登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e8f0e6 0%, #d4e3d1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(26, 74, 58, 0.15);
+            width: 100%;
+            max-width: 460px;
+            padding: 48px 42px;
+            border: 1px solid #cbd9c2;
+            transition: all 0.2s ease;
+        }
+
+        .school-badge {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .school-badge h1 {
+            font-size: 2.4rem;
+            font-weight: 500;
+            color: #1a4a3a;
+            letter-spacing: 8px;
+        }
+
+        .school-badge p {
+            color: #6f8b72;
+            font-size: 0.95rem;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            color: #1e3a2c;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 1.05rem;
+            border: 2px solid #dfe8da;
+            border-radius: 60px;
+            outline: none;
+            transition: all 0.2s;
+            background: #fafdf8;
+        }
+
+        .input-group input:focus {
+            border-color: #1a4a3a;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(26, 74, 58, 0.08);
+        }
+
+        .input-group input::placeholder {
+            color: #a8bba2;
+            font-weight: 300;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 18px 0 28px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b5a45;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: #1a4a3a;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            background: #1a4a3a;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(26, 74, 58, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .login-btn:hover {
+            background: #0f3529;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(26, 74, 58, 0.25);
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .back-home a {
+            color: #4a6b55;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .error-msg {
+            color: #c83e3e;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            min-height: 32px;
+            background: #fff3f0;
+            border-radius: 60px;
+            padding: 6px 12px;
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 36px 24px;
+            }
+            .school-badge h1 {
+                font-size: 2rem;
+                letter-spacing: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="school-badge">
+        <h1>华恩一中</h1>
+        <p>HUAEN NO.1 HIGH SCHOOL</p>
+    </div>
+
+    <div id="errorMsg" class="error-msg"></div>
+
+    <div class="input-group">
+        <label>📚 学号</label>
+        <input type="text" id="studentId" placeholder="学号" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <label>🔒 密码</label>
+        <input type="password" id="password" placeholder="密码" autocomplete="off">
+    </div>
+
+    <div class="login-options">
+        <label class="remember-me">
+            <input type="checkbox" id="rememberCheckbox" checked> 记住此账号
+        </label>
+        <a href="#" class="forgot-link" id="forgotLink">忘记密码？</a>
+    </div>
+
+    <button class="login-btn" id="loginBtn">登 录</button>
+
+    <div class="back-home">
+        <a href="#" id="backHomeLink">← 返回官网首页</a>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const loginBtn = document.getElementById('loginBtn');
+        const studentIdInput = document.getElementById('studentId');
+        const passwordInput = document.getElementById('password');
+        const errorMsg = document.getElementById('errorMsg');
+        const rememberCheckbox = document.getElementById('rememberCheckbox');
+        const forgotLink = document.getElementById('forgotLink');
+        const backHomeLink = document.getElementById('backHomeLink');
+
+        // ========= 唯一有效账号 =========
+        const VALID_ID = '20130509';
+        const VALID_PWD = 'zhaji';
+
+        // 显示错误信息
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            if(msg && msg !== '') {
+                errorMsg.style.background = "#fff3f0";
+            } else {
+                errorMsg.style.background = "transparent";
+            }
+        }
+
+        // 清空错误信息
+        function clearError() {
+            errorMsg.textContent = '';
+            errorMsg.style.background = "transparent";
+        }
+
+        // 登录逻辑
+        function doLogin() {
+            const studentId = studentIdInput.value.trim();
+            const password = passwordInput.value;
+
+            // 非空校验
+            if (!studentId) {
+                showError('⚠️ 请输入学号');
+                studentIdInput.focus();
+                return;
+            }
+            if (!password) {
+                showError('⚠️ 请输入密码');
+                passwordInput.focus();
+                return;
+            }
+
+            // 验证账号密码 (仅当学号=20130509 且 密码=zhaji 时成功)
+            if (studentId === VALID_ID && password === VALID_PWD) {
+                clearError();
+                
+                // 处理“记住此账号”功能
+                if (rememberCheckbox.checked) {
+                    localStorage.setItem('huaen_remember_id', studentId);
+                    localStorage.setItem('huaen_remember_flag', 'true');
+                } else {
+                    localStorage.removeItem('huaen_remember_id');
+                    localStorage.setItem('huaen_remember_flag', 'false');
+                }
+                
+                // ========= 登录成功，跳转到个人中心页面 =========
+                // 按照需求: location.href = "gerenzhongxin.html";
+                // 同时保留学号参数以便个人中心页面使用（可选）
+                window.location.href = "gerenzhongxin.html";
+            } else {
+                showError('❌ 学号或密码错误，请重试');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // 加载记住的账号
+        function loadRememberedId() {
+            try {
+                const rememberedId = localStorage.getItem('huaen_remember_id');
+                const rememberFlag = localStorage.getItem('huaen_remember_flag');
+                if (rememberedId && rememberFlag === 'true') {
+                    studentIdInput.value = rememberedId;
+                    if (rememberCheckbox) rememberCheckbox.checked = true;
+                } else {
+                    // 不自动填充任何默认账号，输入框保持空白
+                    studentIdInput.value = '';
+                    passwordInput.value = '';
+                    if (rememberCheckbox) rememberCheckbox.checked = false;
+                }
+            } catch(e) {
+                console.warn(e);
+            }
+        }
+
+        // 绑定事件
+        loginBtn.addEventListener('click', doLogin);
+
+        // 回车登录
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                doLogin();
+            }
+        });
+        studentIdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                doLogin();
+            }
+        });
+
+        // 忘记密码
+        forgotLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('请联系班主任重置密码。');
+        });
+
+        // 返回官网首页 - 修改为直接跳转到 guanwang.html
+        backHomeLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            location.href = "guanwang.html";
+        });
+
+        // 输入时清空错误提示
+        studentIdInput.addEventListener('input', () => clearError());
+        passwordInput.addEventListener('input', () => clearError());
+
+        // 页面加载时尝试读取记住的账号
+        loadRememberedId();
+    })();
+</script>
+
+</body>
+</html>

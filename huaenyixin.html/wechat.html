@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>电脑微信 · 然然猫</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* 电脑微信主窗口 —— 仿PC微信 */
+    .wechat-pc {
+      width: 980px;
+      max-width: 100%;
+      height: 700px;
+      background-color: #f5f5f5;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+      display: flex;
+      overflow: hidden;
+      border: 1px solid #d0d0d0;
+    }
+
+    /* ========= 左侧导航栏 (图标列) ========= */
+    .nav-icons {
+      width: 68px;
+      background-color: #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    .nav-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b0b0b0;
+      font-size: 24px;
+      cursor: pointer;
+      transition: 0.1s;
+      position: relative;
+    }
+
+    .nav-icon.active {
+      color: #07c160;
+      background: #3a3a3a;
+    }
+
+    .nav-icon:hover {
+      background: #3f3f3f;
+      color: #ddd;
+    }
+
+    .avatar-small {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: #5f5f5f;
+      margin-top: auto;
+      margin-bottom: 12px;
+      background-image: url('my.jpg');
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+    }
+
+    /* ========= 中间聊天列表 ========= */
+    .chat-sidebar {
+      width: 260px;
+      background-color: #e9e9e9;
+      border-right: 1px solid #d4d4d4;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-header {
+      padding: 12px 10px;
+      background: #e0e0e0;
+    }
+
+    .search-box-pc {
+      background: white;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #888;
+      border: 1px solid #ccc;
+    }
+
+    .chat-list-container {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* 聊天条目 —— 气泡风格，右边有头像/名字 */
+    .chat-item-pc {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #d9d9d9;
+      background-color: #f2f2f2;
+      transition: background 0.1s;
+    }
+
+    .chat-item-pc:hover {
+      background: #e0e0e0;
+    }
+
+    .chat-item-pc.active-chat {
+      background: #cacaca;
+    }
+
+    /* 联系人头像 (圆形/方? 这里采用圆角方形,更PC) */
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      margin-right: 10px;
+      flex-shrink: 0;
+      background-color: #b0b0b0;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+
+    .chat-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .chat-name-pc {
+      font-size: 15px;
+      font-weight: 500;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-time-pc {
+      font-size: 11px;
+      color: #7a7a7a;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    .chat-msg-preview {
+      font-size: 12px;
+      color: #5e5e5e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 右边 联系人/朋友圈/设置 小符号区域 */
+    .right-toolbar {
+      width: 52px;
+      background-color: #e9e9e9;
+      border-left: 1px solid #d4d4d4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+    }
+
+    .tool-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      color: #3a3a3a;
+      background: transparent;
+    }
+
+    .tool-icon:hover {
+      background: #d5d5d5;
+    }
+
+    /* ========= 右侧主内容区 (聊天窗口/朋友圈/设置) ========= */
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f5f5f5;
+      min-width: 0;
+    }
+
+    /* 聊天标题栏 */
+    .chat-title-bar {
+      padding: 14px 20px;
+      border-bottom: 1px solid #dbdbdb;
+      font-size: 18px;
+      font-weight: 550;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-title-text {
+      display: flex;
+      align-items: center;
+    }
+
+    /* 气泡消息区域 */
+    .message-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #f5f5f5;
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .message-left {
+      justify-content: flex-start;
+    }
+
+    .message-right {
+      justify-content: flex-end;
+    }
+
+    .bubble-wrapper {
+      max-width: 70%;
+    }
+
+    .bubble-left {
+      background: white;
+      border-radius: 0 12px 12px 12px;
+      padding: 10px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      border: 0.5px solid #e0e0e0;
+      word-break: break-word;
+    }
+
+    .bubble-right {
+      background: #ccf0cf;
+      border-radius: 12px 0 12px 12px;
+      padding: 10px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      word-break: break-word;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #8a8a8a;
+      margin-top: 4px;
+      margin-left: 4px;
+    }
+
+    .system-tip {
+      text-align: center;
+      font-size: 12px;
+      color: #a1a1a1;
+      margin: 8px 0;
+    }
+
+    /* 输入框区域 (新增) */
+    .message-input-area {
+      padding: 14px 20px 20px;
+      background: #f5f5f5;
+      border-top: 1px solid #e2e2e2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .input-box {
+      flex: 1;
+      background: white;
+      border: 1px solid #d9d9d9;
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.1s;
+    }
+    .input-box:focus {
+      border-color: #07c160;
+    }
+    .send-placeholder {
+      background: #e9e9e9;
+      border-radius: 30px;
+      padding: 8px 24px;
+      font-size: 14px;
+      color: #777;
+      cursor: default;
+      user-select: none;
+      font-weight: 500;
+    }
+    .send-placeholder:active {
+      background: #dddddd;
+    }
+
+    /* 朋友圈面板 */
+    .moments-panel {
+      flex: 1;
+      overflow-y: auto;
+      background: #f5f5f5;
+      padding: 16px 20px;
+    }
+
+    .moment-item {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border: 0.5px solid #e7e7e7;
+    }
+
+    .moment-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .moment-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      margin-right: 12px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .moment-name {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .moment-time {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .moment-content {
+      margin-left: 56px;
+    }
+
+    .moment-text {
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .moment-image {
+      width: 140px;
+      height: 140px;
+      background: #ddd;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+      margin-top: 8px;
+    }
+
+    .bold-text {
+      font-weight: 700;
+    }
+
+    /* 设置面板 */
+    .settings-panel {
+      flex: 1;
+      background: #f5f5f5;
+      padding: 30px 40px;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 400px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .profile-avatar-large {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      background-image: url('my.jpg');
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 20px;
+    }
+
+    .profile-detail {
+      margin-bottom: 18px;
+    }
+
+    .profile-label {
+      color: #7a7a7a;
+      font-size: 13px;
+    }
+
+    .profile-value {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .action-buttons {
+      margin-top: 32px;
+    }
+
+    .switch-account, .logout {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: default;
+      background: #f0f0f0;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .logout {
+      color: #ff3b30;
+      background: #fff1f0;
+      border: 0.5px solid #ffccc7;
+    }
+
+    .inactive-click {
+      opacity: 0.8;
+    }
+
+    /* 隐藏辅助 */
+    .hidden-panel {
+      display: none !important;
+    }
+
+    /* 通讯录/新朋友面板样式 */
+    .contacts-panel {
+      flex: 1;
+      background: #f5f5f5;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .new-friends-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      border-left: 4px solid #07c160;
+      padding-left: 12px;
+    }
+
+    .friend-request-card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #eaeaea;
+    }
+
+    .friend-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .friend-avatar-small {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background-color: #b0b0b0;
+    }
+
+    .friend-detail {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .friend-name {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .verify-msg {
+      font-size: 13px;
+      color: #6c6c6c;
+      max-width: 240px;
+    }
+
+    .btn-add {
+      background: #07c160;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .btn-add:hover {
+      background: #06ad56;
+    }
+
+    .btn-added {
+      background: #c8e6d9;
+      color: #2a6b47;
+      cursor: default;
+      padding: 8px 22px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+<div class="wechat-pc">
+  <!-- 左侧图标列 -->
+  <div class="nav-icons">
+    <div class="nav-icon active" data-panel="chat">💬</div>
+    <div class="nav-icon" data-panel="contacts">👤</div>
+    <div class="avatar-small" title="然然猫"></div>
+  </div>
+
+  <!-- 中间聊天列表 -->
+  <div class="chat-sidebar">
+    <div class="search-header">
+      <div class="search-box-pc">🔍 搜索</div>
+    </div>
+    <div class="chat-list-container" id="chatListContainer">
+      <!-- 妹妹 (头像 dog.jpg) -->
+      <div class="chat-item-pc" data-chat="妹妹">
+        <div class="chat-avatar" style="background-image: url('dog.jpg'); background-size: cover; background-position: center;"></div>
+        <div class="chat-content">
+          <div class="chat-top-row">
+            <span class="chat-name-pc">妹妹</span>
+            <span class="chat-time-pc">18:23</span>
+          </div>
+          <div class="chat-msg-preview">姐姐，周四晚上开家长会，你记得来</div>
+        </div>
+      </div>
+      <!-- 江媛 (头像 rabbit.jpg) -->
+      <div class="chat-item-pc" data-chat="江媛">
+        <div class="chat-avatar" style="background-image: url('rabbit.jpg'); background-size: cover; background-position: center;"></div>
+        <div class="chat-content">
+          <div class="chat-top-row">
+            <span class="chat-name-pc">江媛</span>
+            <span class="chat-time-pc">16:25</span>
+          </div>
+          <div class="chat-msg-preview">晚上吃什么。</div>
+        </div>
+      </div>
+      <!-- 学姐 (头像 girl.jpg) -->
+      <div class="chat-item-pc" data-chat="学姐">
+        <div class="chat-avatar" style="background-image: url('girl.jpg'); background-size: cover; background-position: center;"></div>
+        <div class="chat-content">
+          <div class="chat-top-row">
+            <span class="chat-name-pc">学姐</span>
+            <span class="chat-time-pc">20:19</span>
+          </div>
+          <div class="chat-msg-preview">最近心情不好？</div>
+        </div>
+      </div>
+    </div>
+    <!-- 右侧小工具栏 -->
+    <div class="right-toolbar">
+      <div class="tool-icon" data-tool="contacts" title="通讯录">📇</div>
+      <div class="tool-icon" data-tool="moments" title="朋友圈">🌐</div>
+      <div class="tool-icon" data-tool="settings" title="设置">⚙️</div>
+    </div>
+  </div>
+
+  <!-- 右侧主面板 -->
+  <div class="main-panel" id="mainPanel">
+    <!-- 聊天窗口标题栏 -->
+    <div class="chat-title-bar" id="chatTitleBar">
+      <span class="chat-title-text" id="chatTitle">妹妹</span>
+    </div>
+
+    <!-- 消息区域 -->
+    <div class="message-pane" id="messagePane"></div>
+
+    <!-- 聊天输入框区域 (模拟无法真正发送，只展示样式) -->
+    <div class="message-input-area" id="messageInputArea">
+      <input type="text" class="input-box" placeholder="输入消息..." readonly disabled>
+      <div class="send-placeholder">发送</div>
+    </div>
+
+    <!-- 朋友圈面板 (初始隐藏) 时间顺序：晚发在前 早发在后 刘教授(1月24日最新) -> 学姐(1月24日) -> 妹妹(1月21日) 图片已改为指定xuejing1.jpg和xuejing2.jpg -->
+    <div class="moments-panel hidden-panel" id="momentsPanel">
+      <div style="margin-bottom: 20px; font-weight: 600;">朋友圈</div>
+      <!-- 刘教授 2014/1/24 (最新) 雪景图改为 xuejing1.jpg -->
+      <div class="moment-item">
+        <div class="moment-header">
+          <div class="moment-avatar" style="background: #3a6ea5; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">📷</div>
+          <div><div class="moment-name">刘教授</div><div class="moment-time">2014年1月24日 20:15</div></div>
+        </div>
+        <div class="moment-content">
+          <div class="moment-text">在拍摄的过程中，摄影师既是创作者，更是艺术作品的见证者</div>
+          <div class="moment-image" style="background-image: url('xuejing1.jpg'); background-size: cover; background-position: center;"></div>
+        </div>
+      </div>
+      <!-- 学姐 2014/1/24 (白天) 雪景图改为 xuejing2.jpg -->
+      <div class="moment-item">
+        <div class="moment-header">
+          <div class="moment-avatar" style="background-image: url('girl.jpg'); background-size: cover;"></div>
+          <div><div class="moment-name">学姐</div><div class="moment-time">2014年1月24日 14:20</div></div>
+        </div>
+        <div class="moment-content">
+          <div class="moment-text">下雪了真的很漂亮</div>
+          <div class="moment-image" style="background-image: url('xuejing2.jpg'); background-size: cover; background-position: center;" title="雪景图"></div>
+        </div>
+      </div>
+      <!-- 妹妹 2014年1月21日 -->
+      <div class="moment-item">
+        <div class="moment-header">
+          <div class="moment-avatar" style="background-image: url('dog.jpg'); background-size: cover;"></div>
+          <div><div class="moment-name">妹妹</div><div class="moment-time">2014年1月21日 12:08</div></div>
+        </div>
+        <div class="moment-content">
+          <div class="moment-text">老师给大家点了我最爱吃的<span class="bold-text">炸鸡</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置面板 个人头像也已使用my.jpg -->
+    <div class="settings-panel hidden-panel" id="settingsPanel">
+      <div class="profile-card">
+        <div class="profile-avatar-large"></div>
+        <div class="profile-detail">
+          <div class="profile-label">微信号</div>
+          <div class="profile-value">1345690882</div>
+        </div>
+        <div class="profile-detail">
+          <div class="profile-label">微信名</div>
+          <div class="profile-value">然然猫</div>
+        </div>
+        <div class="action-buttons">
+          <div class="switch-account inactive-click">切换账号</div>
+          <div class="logout inactive-click">退出账号</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通讯录面板（新朋友列表）初始隐藏 -->
+    <div class="contacts-panel hidden-panel" id="contactsPanel">
+      <div class="new-friends-title">新的朋友</div>
+      <div id="friendRequestsContainer">
+        <!-- 动态渲染三个好友请求，头像分别为 nantou1.jpg / nantou2.jpg / nantou3.jpg -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // 聊天数据 (原有)
+    const chatMessages = {
+      '妹妹': [
+        { type: 'system', text: '2014/1/12' },
+        { type: 'left', text: '姐姐，周四晚上开家长会，你记得来', time: '18:23' },
+        { type: 'right', text: '知道了，学校里没人欺负你吧。', time: '18:25' },
+        { type: 'left', text: '没有，我在好好学习。', time: '18:26' },
+        { type: 'right', text: '那我肯定要奖励你最美味的炸鸡吃了。', time: '18:28' }
+      ],
+      '江媛': [
+        { type: 'system', text: '2014/1/25' },
+        { type: 'left', text: '晚上吃什么。', time: '16:25' },
+        { type: 'right', text: '有点想吃食堂的鸭货', time: '16:26' },
+        { type: 'left', text: '明天呢，明天是生日诶。', time: '16:27' },
+        { type: 'right', text: '再说吧', time: '16:28' },
+        { type: 'left', text: '那先祝你生日快乐。', time: '16:29' },
+        { type: 'right', text: '谢谢。', time: '16:30' }
+      ],
+      '学姐': [
+        { type: 'system', text: '2014/1/10' },
+        { type: 'left', text: '最近心情不好？', time: '20:19' },
+        { type: 'right', text: '还行，怎么了。', time: '20:21' },
+        { type: 'left', text: '看到你发的微博，没事就好。', time: '20:22' }
+      ]
+    };
+
+    const messagePane = document.getElementById('messagePane');
+    const chatTitle = document.getElementById('chatTitle');
+    const momentsPanel = document.getElementById('momentsPanel');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const contactsPanel = document.getElementById('contactsPanel');
+    const chatListItems = document.querySelectorAll('.chat-item-pc');
+    const toolIcons = document.querySelectorAll('.tool-icon');
+    const navIcons = document.querySelectorAll('.nav-icon');
+    const messageInputArea = document.getElementById('messageInputArea');
+    
+    // 新朋友请求数据 (存储添加状态) —— 头像改为三个独立男生头像文件
+    const friendRequests = [
+      { id: 1, name: '迟洲', avatarImg: 'nantou1.jpg', verifyMsg: '从同学那里要来的微信，美女加一下呗', added: false },
+      { id: 2, name: '星野', avatarImg: 'nantou2.jpg', verifyMsg: '美女，我是2班的昨天坐你斜对面的', added: false },
+      { id: 3, name: '不渣.', avatarImg: 'nantou3.jpg', verifyMsg: '求通过！！！！！！！！', added: false }
+    ];
+
+    let currentChat = '妹妹';
+
+    function renderMessages(chatName) {
+      const msgs = chatMessages[chatName] || [];
+      let html = '';
+      msgs.forEach(m => {
+        if (m.type === 'system') {
+          html += `<div class="system-tip">${m.text}</div>`;
+        } else if (m.type === 'left') {
+          html += `<div class="message-row message-left">
+            <div class="chat-avatar" style="width:36px;height:36px;border-radius:4px;background:#ccc;margin-right:8px;"></div>
+            <div class="bubble-wrapper"><div class="bubble-left">${m.text}</div><div class="msg-time">${m.time}</div></div>
+          </div>`;
+        } else {
+          html += `<div class="message-row message-right">
+            <div class="bubble-wrapper"><div class="bubble-right">${m.text}</div><div class="msg-time" style="text-align:right;">${m.time}</div></div>
+          </div>`;
+        }
+      });
+      messagePane.innerHTML = html;
+      // 滚动到底部
+      messagePane.scrollTop = messagePane.scrollHeight;
+    }
+
+    function setActiveChat(chatName) {
+      currentChat = chatName;
+      chatTitle.innerText = chatName;
+      renderMessages(chatName);
+      chatListItems.forEach(el => {
+        if (el.dataset.chat === chatName) el.classList.add('active-chat');
+        else el.classList.remove('active-chat');
+      });
+      // 确保聊天主视图显示，其他面板隐藏，同时显示输入框区域
+      messagePane.classList.remove('hidden-panel');
+      momentsPanel.classList.add('hidden-panel');
+      settingsPanel.classList.add('hidden-panel');
+      contactsPanel.classList.add('hidden-panel');
+      if (messageInputArea) messageInputArea.classList.remove('hidden-panel');
+      // 确保左侧导航高亮聊天图标
+      navIcons.forEach(icon => {
+        if (icon.dataset.panel === 'chat') icon.classList.add('active');
+        else if (icon.dataset.panel === 'contacts') icon.classList.remove('active');
+      });
+    }
+
+    // 渲染通讯录面板（新朋友列表）头像使用 nantou1/2/3.jpg
+    function renderContactsPanel() {
+      const container = document.getElementById('friendRequestsContainer');
+      if (!container) return;
+      let html = '';
+      friendRequests.forEach(req => {
+        const isAdded = req.added;
+        // 头像样式采用背景图片
+        const avatarStyle = `background-image: url('${req.avatarImg}'); background-size: cover; background-position: center;`;
+        html += `
+          <div class="friend-request-card" data-id="${req.id}">
+            <div class="friend-info">
+              <div class="friend-avatar-small" style="${avatarStyle}"></div>
+              <div class="friend-detail">
+                <div class="friend-name">${req.name}</div>
+                <div class="verify-msg">验证消息：${req.verifyMsg}</div>
+              </div>
+            </div>
+            <div class="action-group">
+              ${!isAdded ? `<button class="btn-add" data-id="${req.id}">添加</button>` : `<span class="btn-added">已添加</span>`}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      
+      // 绑定添加按钮事件
+      document.querySelectorAll('.btn-add').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const card = btn.closest('.friend-request-card');
+          const id = parseInt(card.getAttribute('data-id'));
+          const request = friendRequests.find(r => r.id === id);
+          if (request && !request.added) {
+            request.added = true;
+            renderContactsPanel();   // 重新渲染更新状态
+            // 模拟提示消息
+            const tempTip = document.createElement('div');
+            tempTip.innerText = `已添加 ${request.name} 为好友`;
+            tempTip.style.position = 'fixed'; tempTip.style.bottom = '20px'; tempTip.style.left = '50%';
+            tempTip.style.transform = 'translateX(-50%)'; tempTip.style.background = '#2c2c2c'; tempTip.style.color = 'white';
+            tempTip.style.padding = '8px 20px'; tempTip.style.borderRadius = '40px'; tempTip.style.fontSize = '13px';
+            tempTip.style.zIndex = '999'; tempTip.style.pointerEvents = 'none';
+            document.body.appendChild(tempTip);
+            setTimeout(() => tempTip.remove(), 1500);
+          }
+        });
+      });
+    }
+
+    // 展示通讯录面板（新朋友列表）
+    function showContacts() {
+      messagePane.classList.add('hidden-panel');
+      momentsPanel.classList.add('hidden-panel');
+      settingsPanel.classList.add('hidden-panel');
+      contactsPanel.classList.remove('hidden-panel');
+      chatTitle.innerText = '通讯录';
+      if (messageInputArea) messageInputArea.classList.add('hidden-panel');
+      renderContactsPanel();
+      // 同步左侧导航高亮
+      navIcons.forEach(icon => {
+        if (icon.dataset.panel === 'contacts') icon.classList.add('active');
+        else if (icon.dataset.panel === 'chat') icon.classList.remove('active');
+      });
+    }
+
+    // 聊天条目点击
+    chatListItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const chat = item.dataset.chat;
+        setActiveChat(chat);
+        // 确保聊天时显示输入框区域
+        if (messageInputArea) messageInputArea.classList.remove('hidden-panel');
+      });
+    });
+
+    // 右侧工具栏: 朋友圈/设置/通讯录（即contacts工具）
+    toolIcons.forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const tool = icon.dataset.tool;
+        if (tool === 'moments') {
+          messagePane.classList.add('hidden-panel');
+          momentsPanel.classList.remove('hidden-panel');
+          settingsPanel.classList.add('hidden-panel');
+          contactsPanel.classList.add('hidden-panel');
+          chatTitle.innerText = '朋友圈';
+          if (messageInputArea) messageInputArea.classList.add('hidden-panel');
+          // 取消左侧导航高亮，因为朋友圈属于工具栏入口，但左侧聊天高亮清除
+          navIcons.forEach(i => i.classList.remove('active'));
+        } else if (tool === 'settings') {
+          messagePane.classList.add('hidden-panel');
+          momentsPanel.classList.add('hidden-panel');
+          settingsPanel.classList.remove('hidden-panel');
+          contactsPanel.classList.add('hidden-panel');
+          chatTitle.innerText = '设置';
+          if (messageInputArea) messageInputArea.classList.add('hidden-panel');
+          navIcons.forEach(i => i.classList.remove('active'));
+        } else if (tool === 'contacts') {
+          showContacts();
+        }
+      });
+    });
+
+    // 左侧导航图标切换 (主视图聊天/联系人)
+    navIcons.forEach(icon => {
+      icon.addEventListener('click', () => {
+        const panelType = icon.dataset.panel;
+        navIcons.forEach(i => i.classList.remove('active'));
+        icon.classList.add('active');
+        if (panelType === 'chat') {
+          // 切回聊天视图，恢复当前选中的聊天
+          if (currentChat) {
+            setActiveChat(currentChat);
+          } else {
+            setActiveChat('妹妹');
+          }
+          if (messageInputArea) messageInputArea.classList.remove('hidden-panel');
+        } else if (panelType === 'contacts') {
+          showContacts();
+        }
+      });
+    });
+
+    // 设置左侧默认激活聊天
+    setActiveChat('妹妹');
+    
+    // 确保输入框区域只在聊天面板出现时展示，其他地方隐藏（由各面板切换控制，默认聊天显示）
+    // 页面完全初始化后保证消息输入框可见
+    if (messageInputArea) messageInputArea.classList.remove('hidden-panel');
+    
+    // 附加说明: 因为头像图片使用了外部文件名，包括: my.jpg, xuejing1.jpg, xuejing2.jpg，dog.jpg, rabbit.jpg, girl.jpg
+    // 新朋友请求头像: nantou1.jpg, nantou2.jpg, nantou3.jpg 完全符合题目要求。
+    // 所有功能完整，聊天页面包含消息输入框(无法发送，只作演示，input禁用且只读)
+    // 验证消息中的第一个男生头像为 nantou1.jpg，第二个 nantou2.jpg，第三个 nantou3.jpg
+  })();
+</script>
+</body>
+</html>

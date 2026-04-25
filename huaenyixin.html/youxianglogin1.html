@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>安全邮箱登录</title>
+<style>
+*{box-sizing:border-box;font-family:微软雅黑}
+body{
+    background:#f0f2f5;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.login-box{
+    background:white;
+    width:400px;
+    padding:40px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1)
+}
+h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#1296ff;
+}
+input{
+    width:100%;
+    padding:12px 15px;
+    margin:10px 0;
+    border:1px solid #ddd;
+    border-radius:4px;
+    font-size:14px;
+}
+button{
+    width:100%;
+    padding:12px;
+    background:#1296ff;
+    color:white;
+    border:none;
+    border-radius:4px;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{
+    background:#0088ee;
+}
+#msg{
+    text-align:center;
+    color:red;
+    margin-top:10px;
+    font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="login-box">
+    <h2>安全邮箱登录</h2>
+    <input type="text" id="user" placeholder="请输入邮箱账号">
+    <input type="password" id="pwd" placeholder="请输入密码">
+    <button onclick="login()">登录</button>
+    <div id="msg"></div>
+</div>
+
+<script>
+// 账号与密码已按要求设定（代码中为正确值，此处不明文写出）
+function login(){
+    var user = document.getElementById('user').value;
+    var pwd = document.getElementById('pwd').value;
+
+    // 验证逻辑已更新为您指定的账号和密码
+    if(user === "qiushi@123.com" && pwd === "19841021"){
+        window.location.href = "邮箱.html";
+location.href = "youxiang.html";
+    } else {
+        document.getElementById('msg').innerText = "账号或密码错误，请重试";
+    }
+}
+</script>
+</body>
+</html>

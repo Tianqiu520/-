@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>梧望园 - 万搜百科</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif}
+body{background:#fff;color:#333;line-height:1.6}
+
+.top{width:1000px;margin:0 auto;padding:15px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.logo{font-size:26px;font-weight:bold;color:#2d78f4}
+.search{display:flex;width:420px}
+.search input{flex:1;height:34px;padding:0 10px;border:1px solid #ccc;border-right:none;outline:none}
+.search button{width:90px;height:34px;background:#2d78f4;color:#fff;border:none;cursor:pointer}
+
+.container{width:1000px;margin:20px auto}
+.content{padding:25px;border:1px solid #eee;border-radius:8px;background:#fff}
+.content h1{font-size:22px;margin-bottom:20px}
+.content h2{font-size:18px;margin:20px 0 10px;color:#222}
+.content p{font-size:15px;line-height:1.8;margin-bottom:10px}
+/* 新增链接样式，统一风格 */
+.content a{color:#2d78f4;text-decoration:none;cursor:pointer}
+.content a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- 顶部：LOGO + 搜索框 -->
+<div class="top">
+  <div class="logo">万搜百科</div>
+  <div class="search">
+    <input id="searchInput" type="text" placeholder="输入词条搜索">
+    <button id="searchBtn">搜索</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="content">
+    <h1>梧望园</h1>
+    <p>梧望园，是一处安置型住宅小区，为区域性乡村拆迁安置重点配套社区。</p>
+
+    <h2>小区概况</h2>
+    <!-- 修复标签嵌套 + 绑定跳转事件 -->
+    <p>梧望园以回迁安置属性为主，小区住户大多为原<strong>邱汲村</a></strong>整体拆迁搬迁的村民，是邱汲村村民集中定居的主要安置点位。社区邻里地缘关联性强，保留了原生村落的邻里社群氛围，居住人群结构稳定。</p>
+
+    <h2>区位与配套</h2>
+    <p>小区地处生活片区腹地，周边基础生活设施完善，涵盖便民商超、社区商铺、休闲场地等基础配套，可满足居民日常购物、休闲、出行等刚需生活需求。道路通行便捷，毗邻周边居民区，生活氛围浓厚。</p>
+
+    <h2>社区特点</h2>
+    <p>作为村落搬迁形成的安置社区，梧望园整体居住密度适中，以高层住宅为主。居民彼此熟识，乡土人文氛围浓厚，社区治理贴合回迁居民生活习惯，是典型的本土村落回迁聚居社区。</p>
+  </div>
+</div>
+
+<script>
+// 定义跳转邱汲村页面的函数
+function jumpToQiujicun() {
+  window.location.href = "qiujicun.html";
+}
+
+// 搜索按钮点击事件：判断关键词为邱汲村则跳转，否则提示（可根据需求扩展）
+document.getElementById('searchBtn').addEventListener('click', function() {
+  const keyword = document.getElementById('searchInput').value.trim();
+  if (keyword === "邱汲村") {
+    jumpToQiujicun(); // 搜索邱汲村直接跳转
+  } else if (keyword) {
+    // 非邱汲村的其他搜索逻辑（可根据需求自定义）
+    alert(`暂未找到「${keyword}」相关词条`);
+  } else {
+    alert('请输入搜索词条');
+  }
+});
+
+// 回车触发搜索
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    document.getElementById('searchBtn').click();
+  }
+});
+</script>
+
+</body>
+</html>

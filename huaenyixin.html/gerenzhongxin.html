@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华恩一中 · 个人中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f4f7f2;
+            color: #1e2b3c;
+            padding: 30px 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header-card {
+            background: linear-gradient(105deg, #1a4a3a 0%, #2a6a52 100%);
+            border-radius: 32px;
+            padding: 28px 36px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-weight: 400;
+            font-size: 1.8rem;
+        }
+        .welcome p {
+            opacity: 0.9;
+            margin-top: 6px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.25);
+            border-color: white;
+        }
+
+        /* 卡片通用 */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 28px 32px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.03);
+            margin-bottom: 28px;
+            border: 1px solid #e4ecdd;
+        }
+
+        h3 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1b4d3c;
+            margin-bottom: 22px;
+            border-left: 7px solid #b99b6b;
+            padding-left: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 18px 25px;
+            font-size: 1.1rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #4b6b55;
+        }
+
+        .info-value {
+            color: #1e3a2c;
+        }
+
+        .teacher-section {
+            background: #faf7f0;
+            border-radius: 24px;
+            padding: 24px 28px;
+            margin-top: 10px;
+        }
+
+        .teacher-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .teacher-badge {
+            background: #1a4a3a;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .teacher-detail {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 16px 20px;
+            font-size: 1.08rem;
+        }
+
+        .邱汲村-bold {
+            font-weight: 700;
+            background: #f3e5d5;
+            padding: 2px 10px;
+            border-radius: 30px;
+            color: #4f3a1f;
+        }
+
+        .email-style {
+            font-family: monospace;
+            background: #eef2ea;
+            padding: 4px 14px;
+            border-radius: 40px;
+            color: #1a4a3a;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #7a917c;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            color: #2e5e45;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- 头部欢迎区 -->
+    <div class="header-card">
+        <div class="welcome">
+            <h2>📋 个人信息中心</h2>
+            <p id="greetingMsg">华恩一中 · 智慧校园</p>
+        </div>
+        <button class="logout-btn" id="logoutBtn">🚪 退出登录</button>
+    </div>
+
+    <!-- 学生基本信息卡片 -->
+    <div class="card">
+        <h3>🧑‍🎓 我的档案</h3>
+         <div class="info-grid" id="studentInfo">
+            <!-- 动态填充 -->
+        </div>
+    </div>
+
+    <!-- 班主任信息卡片（邱实） -->
+    <div class="card">
+        <h3>👨‍🏫 班主任信息</h3>
+        <div class="teacher-section">
+            <div class="teacher-header">
+                <span class="teacher-badge">班主任</span>
+                <span style="font-size: 1.8rem; font-weight: 600; color:#1a4a3a;">邱实</span>
+            </div>
+            <div class="teacher-detail">
+                <div class="info-label">📞 联系电话</div>
+                <div class="info-value">138****6930</div>
+
+                <div class="info-label">📧 电子邮箱</div>
+                <div class="info-value"><span class="email-style">qiushi@123.com</span></div>
+
+                <div class="info-label">🏠 居住地</div>
+                <div class="info-value"><span class="梧望园-bold">梧望园</span></div>
+
+                <div class="info-label">📚 任教学科</div>
+                <div class="info-value">语文 · 年级备课组长</div>
+
+                <div class="info-label">🏆 荣誉</div>
+                <div class="info-value">省级骨干教师 / 市优秀班主任 / 全国语文赛课一等奖</div>
+            </div>
+            <p style="margin-top: 20px; color: #5c745c; font-style: italic;">“严而有爱，润物无声”—— 邱老师带班8年，所带班级多次获评市级先进班集体。</p>
+        </div>
+    </div>
+
+    <div class="footer-note">
+         华恩一中 信息中心
+    </div>
+</div>
+
+<script>
+    (function() {
+        // 1. 获取URL中学号参数
+        const params = new URLSearchParams(window.location.search);
+        let studentId = params.get('sid') || '20130509';  // 默认易舒
+
+        // 2. 模拟学生数据库 (包含不同学号的信息)
+        const studentDB = {
+            '20130509': {
+                name: '易舒',
+                className: '高一(5)班',
+                studentId: '20130509',
+                enrollment: '2013年9月',
+                idCard: '430************789',
+                address: '华恩市青麓街道上霖苑',
+                phone: '159****4521'
+            },
+            '20110001': {
+                name: '陈卓然',
+                className: '高三(1)班',
+                studentId: '20110125',
+                enrollment: '2011年9月',
+                idCard: '430************123',
+                address: '华恩市文华路56号',
+                phone: '138****6702'
+            },
+            'admin': {
+                name: '管理员',
+                className: '教职工',
+                studentId: 'admin',
+                enrollment: '—',
+                idCard: '—',
+                address: '华恩一中教师公寓',
+                phone: '0730-5552688'
+            }
+        };
+
+        // 获取当前学生信息，如果没有则用默认
+        const student = studentDB[studentId] || studentDB['20240509'];
+
+        // 3. 渲染学生信息
+        const infoGrid = document.getElementById('studentInfo');
+        infoGrid.innerHTML = `
+            <div class="info-label">姓名</div>
+            <div class="info-value"><strong>${student.name}</strong></div>
+
+            <div class="info-label">学号</div>
+            <div class="info-value">${student.studentId}</div>
+
+            <div class="info-label">班级</div>
+            <div class="info-value">${student.className}</div>
+
+            <div class="info-label">入学年份</div>
+            <div class="info-value">${student.enrollment}</div>
+
+            <div class="info-label">身份证号</div>
+            <div class="info-value">${student.idCard}</div>
+
+            <div class="info-label">家庭住址</div>
+            <div class="info-value">${student.address}</div>
+
+            <div class="info-label">联系电话</div>
+            <div class="info-value">${student.phone}</div>
+        `;
+
+        // 更新欢迎语
+        document.getElementById('greetingMsg').innerHTML = `👋 欢迎回来，${student.name} · 学号 ${student.studentId}`;
+
+        // 4. 班主任固定为邱实，信息已在HTML中写死，符合要求。
+        //    （居住地邱汲村已经加粗，邮箱 qiushi@123.com 已展示）
+
+        // 5. 退出登录 - 跳转到 guanwang.html
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if(confirm('确定退出登录吗？')) {
+                location.href = "guanwang.html";
+            }
+        });
+
+        // 6. 返回登录页 - 添加跳转代码
+        const backToLoginLink = document.getElementById('backToLoginLink');
+        if(backToLoginLink) {
+            backToLoginLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                location.href = "yizhongdenglu.html";
+            });
+        }
+
+        // 7. 如果未登录直接访问dashboard，可跳转（这里仅演示）
+        if (!params.get('sid') && window.location.pathname.includes('dashboard')) {
+            // 允许直接查看，但保留默认易舒
+        }
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>大Z购物平台 | 智能科技</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        /* ========== 默认明亮风格 ========== */
+        body {
+            background: #f5f7fc;
+            color: #1e2a3e;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background: white;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #007bff, #00c6fb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+        /* 白色模式下导航栏右侧区域：不显示任何东西（登录按钮保留，但消息铃铛隐藏且无多余） */
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            font-weight: 500;
+        }
+        .nav-links span {
+            cursor: default;
+            color: #2c3e66;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+        .nav-links span.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .login-btn {
+            padding: 8px 24px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 2px 6px rgba(0,123,255,0.3);
+        }
+        .right-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        /* 白色模式下完全隐藏消息铃铛（不显示任何多余） */
+        .msg-bell {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            position: relative;
+            display: none;
+        }
+        /* 白色模式确保没有任何额外显示 */
+        body:not(.dark-mode) .msg-bell {
+            display: none !important;
+        }
+        body:not(.dark-mode) .right-area .msg-bell {
+            display: none;
+        }
+        /* 登录弹窗 */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .login-box {
+            background: white;
+            padding: 32px 28px;
+            border-radius: 28px;
+            width: 360px;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .login-box h3 {
+            margin-bottom: 20px;
+            font-size: 26px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 12px 0;
+            border: 1px solid #ced4da;
+            border-radius: 50px;
+            font-size: 15px;
+            background: #f8f9fa;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            margin-top: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .hint-text {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 12px;
+        }
+
+        /* 商品区域 */
+        .container {
+            max-width: 1300px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            border-left: 6px solid #007bff;
+            padding-left: 18px;
+        }
+        .goods-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 28px;
+        }
+        .goods-item {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .goods-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 30px rgba(0,0,0,0.1);
+        }
+        .goods-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #e9ecef;
+            display: block;
+        }
+        .goods-info {
+            padding: 18px;
+        }
+        .goods-name {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .goods-price {
+            color: #e63946;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        /* 放大图片模态框 */
+        .img-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+            cursor: pointer;
+        }
+        .img-modal img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 16px;
+        }
+
+        /* ========= 暗黑恐慌模式 (无发光, 阴郁血腥感) ========= */
+        body.dark-mode {
+            background: #0b0b12;
+            color: #c7c9d1;
+        }
+        body.dark-mode .header {
+            background: #0f0f17;
+            border-bottom: 1px solid #2a1e2c;
+            box-shadow: none;
+        }
+        body.dark-mode .logo {
+            background: linear-gradient(135deg, #aa2e4e, #6b1e2f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+        body.dark-mode .login-btn {
+            background: #7a2e3e;
+            color: #f0cfcf;
+            box-shadow: none;
+        }
+        body.dark-mode .goods-item {
+            background: #12121c;
+            border: 1px solid #2a1e2a;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+        }
+        body.dark-mode .goods-price {
+            color: #e07c8c;
+            text-shadow: none;
+        }
+        body.dark-mode .title {
+            border-left-color: #a13e53;
+        }
+        body.dark-mode .nav-links span {
+            color: #8f7a8b;
+        }
+        body.dark-mode .login-box {
+            background: #14141f;
+            border: 1px solid #5e3543;
+        }
+        body.dark-mode .login-box input {
+            background: #0a0a10;
+            border-color: #3c2a34;
+            color: #e2d4d9;
+        }
+        body.dark-mode .submit-btn {
+            background: #7a2e3e;
+            box-shadow: none;
+        }
+        /* 暗黑模式下消息铃铛可见但无光晕 */
+        body.dark-mode .msg-bell {
+            display: block !important;
+            color: #ac7c8a;
+            filter: none;
+            text-shadow: none;
+        }
+        /* 消息面板 - 气泡样式 + 恐慌暗黑 */
+        .message-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            max-width: 90vw;
+            background: #fff8f0;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            z-index: 1200;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        body.dark-mode .message-panel {
+            background: #170e13;
+            border: 1px solid #632c40;
+            box-shadow: 0 0 20px rgba(100, 20, 40, 0.4);
+        }
+        .msg-header {
+            padding: 18px 24px;
+            background: #f1e7e0;
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e0cfc4;
+        }
+        body.dark-mode .msg-header {
+            background: #2a1822;
+            border-bottom-color: #4c2a3a;
+            color: #eac2d0;
+        }
+        .msg-content {
+            padding: 28px 24px;
+            max-height: 480px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        /* 气泡公共样式 */
+        .bubble {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 24px;
+            line-height: 1.5;
+            font-size: 14px;
+            position: relative;
+            word-wrap: break-word;
+        }
+        /* 发出的气泡 (Qiushi / 我) 右 */
+        .bubble-right {
+            background: #007bff;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+        body.dark-mode .bubble-right {
+            background: #642a3b;
+            color: #ffe3ec;
+        }
+        /* 接收气泡 (GOOSE) 左 */
+        .bubble-left {
+            background: #e9ecef;
+            color: #1e2a3e;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+        body.dark-mode .bubble-left {
+            background: #2f1d26;
+            color: #e6cfda;
+        }
+        .time-stamp {
+            font-size: 10px;
+            margin-bottom: 5px;
+            opacity: 0.7;
+            display: block;
+        }
+        .bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+        .bubble-wrapper.right {
+            align-items: flex-end;
+        }
+        .bubble-wrapper.left {
+            align-items: flex-start;
+        }
+        .close-msg {
+            background: none;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .msg-footer {
+            padding: 14px 24px;
+            text-align: right;
+            border-top: 1px solid #ecd9cd;
+        }
+        body.dark-mode .msg-footer {
+            border-top-color: #4a2c38;
+        }
+        .close-msg-btn {
+            background: #6c757d;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+        body.dark-mode .close-msg-btn {
+            background: #7a374b;
+        }
+        /* 右下角弹窗 - 常驻不消失 + 恐慌暗红风格 */
+        .toast-popup {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1c1219;
+            color: #f0b9c9;
+            padding: 16px 22px;
+            border-radius: 20px;
+            max-width: 330px;
+            font-size: 13px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.6);
+            z-index: 1300;
+            display: none;
+            pointer-events: none;  /* 让弹窗不可交互 但不影响阅读 */
+            font-family: monospace;
+            word-break: break-word;
+            border-left: 6px solid #aa4a6e;
+            backdrop-filter: blur(2px);
+        }
+        body.dark-mode .toast-popup {
+            background: #0f0810;
+            color: #df98ae;
+            border-left-color: #b34e72;
+        }
+        /* 滚动条暗黑适配 */
+        body.dark-mode ::-webkit-scrollbar {
+            width: 6px;
+            background: #1e141b;
+        }
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #643a4a;
+            border-radius: 8px;
+        }
+        /* 白色模式强制保证右侧没有任何多余元素 */
+        body:not(.dark-mode) .right-area .msg-bell {
+            display: none;
+        }
+        /* 登录前登录按钮可见，但无其他 */
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo" id="platformName">大Z购物平台</div>
+    <div class="nav-links">
+        <span class="disabled">科技改变生活</span>
+        <span class="disabled">DAZVIP</span>
+    </div>
+    <div class="right-area">
+        <button class="msg-bell" id="msgBellBtn">🔔</button>
+        <button class="login-btn" id="openLoginBtn">登录</button>
+    </div>
+</div>
+
+<!-- 登录弹窗 (登录前不显示账号密码) -->
+<div class="login-modal" id="loginModal">
+    <div class="login-box">
+        <h3>🔐 安全登录</h3>
+        <input type="text" id="usernameInput" placeholder="账号">
+        <input type="password" id="passwordInput" placeholder="密码">
+        <div class="hint-text">提示：123456</div>
+        <button class="submit-btn" id="doLoginBtn">登 录</button>
+    </div>
+</div>
+
+<!-- 商品展示区 -->
+<div class="container">
+    <h2 class="title" id="sectionTitle">🔥 精选尖货</h2>
+    <div class="goods-list" id="goodsList"></div>
+</div>
+
+<!-- 图片放大模态框 -->
+<div class="img-modal" id="imgModal">
+    <img id="modalImg" src="" alt="放大图片">
+</div>
+
+<!-- 消息面板 气泡格式 -->
+<div class="message-panel" id="msgPanel">
+    <div class="msg-header">
+        <span>聊天记录</span>
+        <button class="close-msg" id="closeMsgPanelBtn">&times;</button>
+    </div>
+    <div class="msg-content" id="msgContent">
+        <!-- 动态气泡插入 -->
+    </div>
+    <div class="msg-footer">
+        <button class="close-msg-btn" id="closeMsgFooterBtn">关闭消息口</button>
+    </div>
+</div>
+
+<!-- 右下角神秘小窗：登录后关闭消息口弹出，且永不消失 -->
+<div class="toast-popup" id="secretToast">
+    📜 小媛，我知道你会来找我，这个网站已经被我销毁，她们得救了。<br>
+    如果你还想知道更多，文件夹密码是kaisa：bludqblvkxblehlcl
+</div>
+
+<script>
+    // ---------- 商品初始数据 (登录前: 7个商品 科技风格) ----------
+    const defaultProducts = [
+        { name: "科技无线耳机", price: "¥299", img: "erji.jpg", originalName: "科技无线耳机" },
+        { name: "智能手表", price: "¥599", img: "shoubiao.jpg", originalName: "智能手表" },
+        { name: "电竞机械键盘", price: "¥349", img: "jianpan.jpg", originalName: "电竞机械键盘" },
+        { name: "超薄笔记本", price: "¥4999", img: "bijiben.jpg", originalName: "超薄笔记本" },
+        { name: "智能音箱", price: "¥399", img: "yinxiang.jpg", originalName: "智能音箱" },
+        { name: "智能电竞鼠标", price: "¥199", img: "shubiao.jpg", originalName: "智能电竞鼠标" },
+        { name: "智能水杯", price: "¥129", img: "shuibei.jpg", originalName: "智能水杯" }
+    ];
+
+    // 登录后商品: 按照需求: 名字依次: 实习, 监控839, A标, C标, F标, Z标, FREE
+    // 价格要求: 从A标开始价格越来越高, FREE为0元; 并且A标 < C标 < F标 < Z标 (实习和监控839正常价位)
+    // 新价格梯度: 实习:199, 监控839: 399, A标: 299, C标: 599, F标: 899, Z标: 1299, FREE: 0
+    // 图片规则: 第一张图片变为wufafangen.jpg (实习使用wufafangen.jpg) , 监控839图片用wufafangen.jpg, 其他所有图片变为wufadakai.jpg
+    const afterLoginProducts = [
+        { name: "实习生", price: "¥199", img: "wufafangen.jpg" },       // 第一张图特殊
+        { name: "监控", price: "¥999", img: "wufafangen.jpg" },    // 智能手表变监控999 + 特殊图
+        { name: "A级一号房", price: "¥799", img: "wufadakai.jpg" },
+        { name: "C级二号房", price: "¥1099", img: "wufadakai.jpg" },
+        { name: "F标高级房", price: "¥1299", img: "wufadakai.jpg" },
+        { name: "Z标特级房", price: "¥2299", img: "wufadakai.jpg" },
+        { name: "FREE", price: "¥0", img: "wufadakai.jpg" }          // FREE价格0元
+    ];
+
+    let currentProducts = [...defaultProducts];
+    let isLoggedIn = false;
+    let secretPopupTriggered = false;    // 右下角弹窗永久显示后不再重复弹出，但会保持显示不消失
+
+    // DOM 元素
+    const goodsContainer = document.getElementById('goodsList');
+    const platformNameSpan = document.getElementById('platformName');
+    const openLoginBtn = document.getElementById('openLoginBtn');
+    const loginModal = document.getElementById('loginModal');
+    const usernameInp = document.getElementById('usernameInput');
+    const passwordInp = document.getElementById('passwordInput');
+    const doLogin = document.getElementById('doLoginBtn');
+    const imgModalDiv = document.getElementById('imgModal');
+    const modalImg = document.getElementById('modalImg');
+    const msgBell = document.getElementById('msgBellBtn');
+    const msgPanel = document.getElementById('msgPanel');
+    const msgContentDiv = document.getElementById('msgContent');
+    const closeMsgPanel = document.getElementById('closeMsgPanelBtn');
+    const closeMsgFooter = document.getElementById('closeMsgFooterBtn');
+    const secretToastDiv = document.getElementById('secretToast');
+    const sectionTitle = document.getElementById('sectionTitle');
+
+    // 渲染商品 (支持点开放大)
+    function renderGoods(products) {
+        goodsContainer.innerHTML = '';
+        products.forEach((prod) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'goods-item';
+            const imgEl = document.createElement('img');
+            imgEl.src = prod.img;
+            imgEl.alt = prod.name;
+            imgEl.onerror = function() { this.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20150%22%3E%3Crect%20width%3D%22200%22%20height%3D%22150%22%20fill%3D%22%23333%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23aaa%22%20text-anchor%3D%22middle%22%20dy%3D%22.3em%22%3ENo%20Image%3C%2Ftext%3E%3C%2Fsvg%3E'; };
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'goods-info';
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'goods-name';
+            nameDiv.innerText = prod.name;
+            const priceDiv = document.createElement('div');
+            priceDiv.className = 'goods-price';
+            priceDiv.innerText = prod.price;
+
+            infoDiv.appendChild(nameDiv);
+            infoDiv.appendChild(priceDiv);
+            itemDiv.appendChild(imgEl);
+            itemDiv.appendChild(infoDiv);
+            // 点击放大图片
+            itemDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                modalImg.src = prod.img;
+                imgModalDiv.style.display = 'flex';
+            });
+            goodsContainer.appendChild(itemDiv);
+        });
+    }
+
+    // ---------- 构建气泡消息 (严格按照时间线和对话，完美气泡形式) ----------
+    const chatSegments = [
+        { time: "2013/9/11 23:25", sender: "Qiushi（我）", text: "有猪了。" },
+        { time: "2013/9/11 23:25", sender: "GOOSE", text: "放一号。" },
+        { time: "2013/9/11 23:25", sender: "Qiushi（我）", text: "放了。" },
+        { time: "2013/11/15 22:29", sender: "GOOSE", text: "还挺乖的。" },
+        { time: "2013/11/15 22:29", sender: "Qiushi（我）", text: "家里就一个姐姐。" },
+        { time: "2013/11/15 22:29", sender: "GOOSE", text: "姐姐？" },
+        { time: "2013/11/15 22:29", sender: "Qiushi（我）", text: "没见过，下次家长会见见。" },
+        { time: "2014/1/16 23:01", sender: "Qiushi（我）", text: "很不错。" },
+        { time: "2014/1/16 23:01", sender: "GOOSE", text: "收。" }
+    ];
+
+    function buildBubbleMessages() {
+        const container = document.createElement('div');
+        container.style.display = 'flex';
+        container.style.flexDirection = 'column';
+        container.style.gap = '20px';
+
+        for (let msg of chatSegments) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'bubble-wrapper';
+            const isMe = msg.sender === 'Qiushi（我）';
+            if (isMe) {
+                wrapper.classList.add('right');
+            } else {
+                wrapper.classList.add('left');
+            }
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'time-stamp';
+            timeSpan.innerText = msg.time;
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = isMe ? 'bubble bubble-right' : 'bubble bubble-left';
+            const nameSpan = document.createElement('div');
+            nameSpan.style.fontSize = '11px';
+            nameSpan.style.fontWeight = '500';
+            nameSpan.style.marginBottom = '5px';
+            nameSpan.style.opacity = '0.8';
+            nameSpan.innerText = msg.sender === 'Qiushi（我）' ? '我 (Qiushi)' : 'GOOSE';
+            const textSpan = document.createElement('div');
+            textSpan.innerText = msg.text;
+            bubbleDiv.appendChild(nameSpan);
+            bubbleDiv.appendChild(textSpan);
+            wrapper.appendChild(timeSpan);
+            wrapper.appendChild(bubbleDiv);
+            container.appendChild(wrapper);
+        }
+        return container;
+    }
+
+    function showMessagePanel() {
+        msgContentDiv.innerHTML = '';
+        const bubbleContainer = buildBubbleMessages();
+        msgContentDiv.appendChild(bubbleContainer);
+        msgPanel.style.display = 'flex';
+    }
+
+    // 关闭消息口 + 显示右下角小窗口 (并且永不消失)
+    function closeMessageInterface() {
+        msgPanel.style.display = 'none';
+        if (isLoggedIn && !secretPopupTriggered) {
+            // 显示右下角弹窗，并且常驻，不自动消失
+            secretToastDiv.style.display = 'block';
+            secretPopupTriggered = true;   // 确保只触发一次显示，但之后一直显示，不会再重复弹出新窗口
+        }
+    }
+
+    // 登录核心逻辑（暗黑恐慌模式 + 无发光，价格按A标递增 FREE 0元）
+    function performLogin() {
+        const username = usernameInp.value.trim();
+        const password = passwordInp.value;
+        if (username === 'DESTINY' && password === '244466666') {
+            isLoggedIn = true;
+            loginModal.style.display = 'none';
+            // 切换暗黑恐慌模式 (无任何发光特效)
+            document.body.classList.add('dark-mode');
+            // 平台名字变换
+            platformNameSpan.innerText = 'Z ROOM';
+            // 更新商品列表为登录后形态
+            currentProducts = [...afterLoginProducts];
+            renderGoods(currentProducts);
+            sectionTitle.innerText = '⛓️ Z ROOM · 精选';
+            // 重置右下角弹窗flag，确保关闭消息时才显示且永久显示
+            secretPopupTriggered = false;
+            // 确保消息面板关闭
+            msgPanel.style.display = 'none';
+            // 如果之前已显示神秘窗口（异常情况）隐藏重置
+            secretToastDiv.style.display = 'none';
+            // 清空输入框
+            usernameInp.value = '';
+            passwordInp.value = '';
+        } else {
+            alert('账号或密码错误！');
+        }
+    }
+
+    // 打开登录弹窗前清空
+    openLoginBtn.addEventListener('click', () => {
+        usernameInp.value = '';
+        passwordInp.value = '';
+        loginModal.style.display = 'flex';
+    });
+    loginModal.addEventListener('click', (e) => {
+        if (e.target === loginModal) loginModal.style.display = 'none';
+    });
+    doLogin.addEventListener('click', performLogin);
+    usernameInp.addEventListener('keypress', (e) => { if(e.key === 'Enter') performLogin(); });
+    passwordInp.addEventListener('keypress', (e) => { if(e.key === 'Enter') performLogin(); });
+
+    // 图片放大关闭
+    imgModalDiv.addEventListener('click', () => {
+        imgModalDiv.style.display = 'none';
+    });
+
+    // 消息铃铛点击（登录后才可点开）
+    msgBell.addEventListener('click', () => {
+        if (isLoggedIn) {
+            showMessagePanel();
+        }
+    });
+
+    // 关闭消息的两种方式
+    closeMsgPanel.addEventListener('click', closeMessageInterface);
+    closeMsgFooter.addEventListener('click', closeMessageInterface);
+
+    // 初始渲染
+    renderGoods(defaultProducts);
+    secretToastDiv.style.display = 'none';   // 初始隐藏
+    // 白色模式下保证没有多余nav内容（实际已经通过CSS隐藏msg-bell）
+    // 额外确保登录前导航栏右侧只有登录按钮，没有其他（消息铃铛不显示）
+</script>
+</body>
+</html>

@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微博 · 易颗小然</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Helvetica Neue', 'Microsoft YaHei', Arial, sans-serif;
+    }
+
+    body {
+      background: #b5b5b5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* 2014版微博经典宽度 */
+    .weibo-container {
+      width: 1100px;
+      max-width: 100%;
+      height: 780px;
+      background-color: #f0f0f0;
+      border-radius: 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #ccc;
+    }
+
+    /* ========= 顶部导航条 (2014风格) ========= */
+    .weibo-topbar {
+      background: #fafafa;
+      height: 52px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+    }
+
+    .weibo-logo {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ff8200;
+      margin-right: 30px;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 28px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    .top-nav span {
+      cursor: pointer;
+    }
+
+    .top-nav .active {
+      color: #ff8200;
+      font-weight: 600;
+    }
+
+    .search-area {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 16px;
+      padding: 5px 15px;
+      width: 240px;
+    }
+
+    .search-area input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .user-tools {
+      display: flex;
+      margin-left: 25px;
+      gap: 18px;
+      color: #666;
+      font-size: 18px;
+    }
+
+    /* ========= 主体三栏 ========= */
+    .weibo-main {
+      flex: 1;
+      display: flex;
+      background: #f0f0f0;
+      overflow: hidden;
+    }
+
+    /* 左侧个人卡片/导航 */
+    .left-column {
+      width: 230px;
+      background: #fafafa;
+      padding: 18px 0;
+      border-right: 1px solid #ddd;
+      overflow-y: auto;
+    }
+
+    .profile-card {
+      padding: 0 15px 20px;
+      border-bottom: 1px solid #e4e4e4;
+      margin-bottom: 15px;
+    }
+
+    .profile-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-bottom: 12px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      /* 替换为自定义头像 */
+      background-image: url('weibotouxiang.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .profile-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: #777;
+    }
+
+    .left-menu {
+      padding: 8px 10px;
+    }
+
+    .menu-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .menu-item.active {
+      background: #e9e9e9;
+      font-weight: 600;
+    }
+
+    /* 中间微博流 */
+    .center-column {
+      flex: 1;
+      background: #f5f5f5;
+      overflow-y: auto;
+      padding: 16px 20px;
+      border-right: 1px solid #ddd;
+    }
+
+    .publish-box {
+      background: white;
+      padding: 14px 18px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+      border: 1px solid #ddd;
+      display: flex;
+      color: #999;
+    }
+
+    .weibo-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .weibo-card {
+      background: white;
+      border-radius: 4px;
+      padding: 18px 18px 12px;
+      border: 1px solid #e2e2e2;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      margin-right: 12px;
+      /* 替换为自定义头像 */
+      background-image: url('weibotouxiang.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .nickname {
+      font-weight: 700;
+      color: #eb7350;
+      font-size: 16px;
+    }
+
+    .weibo-time {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .weibo-content {
+      margin-left: 54px;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .weibo-actions {
+      margin-left: 54px;
+      display: flex;
+      gap: 30px;
+      color: #888;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .action-item {
+      cursor: default;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 右侧热搜榜 */
+    .right-column {
+      width: 260px;
+      background: #fafafa;
+      padding: 18px 14px;
+      overflow-y: auto;
+    }
+
+    .hot-search-box {
+      background: white;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      padding: 16px 14px;
+      margin-bottom: 20px;
+    }
+
+    .hot-title {
+      font-weight: 700;
+      font-size: 16px;
+      border-left: 4px solid #ff8200;
+      padding-left: 10px;
+      margin-bottom: 15px;
+    }
+
+    .hot-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .hot-index {
+      width: 20px;
+      color: #ff8200;
+      font-weight: 700;
+    }
+
+    .hot-topic {
+      flex: 1;
+    }
+
+    .hot-tag {
+      background: #f1f1f1;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #777;
+      margin-left: 8px;
+    }
+
+    /* ========= 私信界面 - 独立聊天窗（类似微信一对一） ========= */
+    .message-view {
+      flex: 1;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .msg-header {
+      padding: 14px 20px;
+      background: #fafafa;
+      border-bottom: 1px solid #ddd;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      cursor: pointer;
+      color: #ff8200;
+      font-size: 14px;
+    }
+
+    /* 左右两栏布局：会话列表 + 聊天区 */
+    .messaging-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* 左侧会话列表 */
+    .conversation-sidebar {
+      width: 280px;
+      background: #fafafa;
+      border-right: 1px solid #e2e2e2;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .conv-sidebar-header {
+      padding: 16px 18px;
+      background: #fff;
+      border-bottom: 1px solid #e6e6e6;
+      font-weight: 600;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .conv-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #efefef;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .conv-item:hover {
+      background: #f0f0f0;
+    }
+
+    .conv-item.active {
+      background: #e8f0fe;
+      border-left: 3px solid #ff8200;
+    }
+
+    .conv-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin-right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .conv-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .conv-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: #222;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .conv-last-msg {
+      font-size: 12px;
+      color: #888;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conv-time {
+      font-size: 11px;
+      color: #aaa;
+      margin-left: 8px;
+    }
+
+    .blocked-badge {
+      font-size: 10px;
+      color: #d44;
+      background: #ffe8e6;
+      padding: 2px 6px;
+      border-radius: 20px;
+    }
+
+    /* 右侧聊天区域 */
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f7f7f9;
+      overflow: hidden;
+    }
+
+    .chat-panel-header {
+      padding: 12px 20px;
+      background: #fff;
+      border-bottom: 1px solid #e6e6e6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+    }
+
+    .chat-header-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: #222;
+    }
+
+    .blocked-header {
+      background: #f1f1f1;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      color: #d44;
+      margin-left: 12px;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 气泡 */
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .msg-left {
+      justify-content: flex-start;
+    }
+
+    .msg-right {
+      justify-content: flex-end;
+    }
+
+    .bubble-wrapper {
+      max-width: 70%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bubble-left .bubble-text {
+      background: #ffffff;
+      border: 1px solid #e2e2e2;
+      border-radius: 20px 20px 20px 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: #111;
+      word-wrap: break-word;
+    }
+
+    .bubble-right .bubble-text {
+      background: #b2e0b2;
+      border-radius: 20px 20px 6px 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      color: #111;
+      word-wrap: break-word;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #999;
+      margin-top: 4px;
+      margin-left: 8px;
+      margin-right: 8px;
+    }
+
+    .system-tip {
+      text-align: center;
+      font-size: 12px;
+      color: #d9534f;
+      background: #fff3f0;
+      padding: 8px 12px;
+      border-radius: 20px;
+      width: fit-content;
+      margin: 10px auto;
+    }
+
+    .empty-chat-tip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .msg-input-bar {
+      padding: 12px 20px;
+      background: #fff;
+      border-top: 1px solid #e2e2e2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .msg-input-bar input {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      border-radius: 30px;
+      outline: none;
+      font-size: 14px;
+      background: #fafafa;
+    }
+
+    .msg-input-bar input:disabled {
+      background: #f0f0f0;
+      color: #aaa;
+    }
+
+    .send-msg-btn {
+      background: #ff8200;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 30px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .send-msg-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+<div class="weibo-container">
+  <!-- 顶部导航 -->
+  <div class="weibo-topbar">
+    <div class="logo-area">
+      <span class="weibo-logo">微博</span>
+      <div class="top-nav">
+        <span class="active">首页</span>
+        <span>热门</span>
+        <span>视频</span>
+        <span>话题</span>
+      </div>
+    </div>
+    <div class="search-area">
+      <input placeholder="大家都在搜：雪景" value="">
+      <span style="margin-left:8px;">🔍</span>
+    </div>
+    <div class="user-tools">
+      <span>✉️</span>
+      <span>🔔</span>
+      <span>⚙️</span>
+    </div>
+  </div>
+
+  <!-- 主体区域 -->
+  <div class="weibo-main">
+    <!-- 主页三栏布局 (微博流，完全不变) -->
+    <div id="homeView" class="main-content-switch" style="display: flex; flex:1;">
+      <!-- 左侧 -->
+      <div class="left-column">
+        <div class="profile-card">
+          <div class="profile-avatar"></div>
+          <div class="profile-name">易颗小然</div>
+          <div class="profile-stats">
+            <span><strong>189</strong> 关注</span>
+            <span><strong>526</strong> 粉丝</span>
+            <span><strong>66</strong> 微博</span>
+          </div>
+        </div>
+        <div class="left-menu">
+          <div class="menu-item active"><span>🏠</span> 我的主页</div>
+          <div class="menu-item" id="messageMenuBtn"><span>✉️</span> 消息</div>
+          <div class="menu-item"><span>⭐</span> 收藏</div>
+          <div class="menu-item"><span>📷</span> 相册</div>
+        </div>
+      </div>
+
+      <!-- 中间微博流 -->
+      <div class="center-column">
+        <div class="publish-box">
+          <span>📝 有什么新鲜事想告诉大家？</span>
+        </div>
+        <div class="weibo-feed" id="weiboFeed"></div>
+      </div>
+
+      <!-- 右侧热搜榜 -->
+      <div class="right-column">
+        <div class="hot-search-box">
+          <div class="hot-title">热门话题</div>
+          <div class="hot-item"><span class="hot-index">1</span><span class="hot-topic">爸爸去哪儿</span><span class="hot-tag">新</span></div>
+          <div class="hot-item"><span class="hot-index">2</span><span class="hot-topic">2014第一场雪</span><span class="hot-tag">沸</span></div>
+          <div class="hot-item"><span class="hot-index">3</span><span class="hot-topic">土豪</span></div>
+          <div class="hot-item"><span class="hot-index">4</span><span class="hot-topic">也是醉了</span></div>
+          <div class="hot-item"><span class="hot-index">5</span><span class="hot-topic">摄影穷三代</span></div>
+          <div class="hot-item"><span class="hot-index">6</span><span class="hot-topic">点赞</span></div>
+        </div>
+        <div style="background:white; border:1px solid #e2e2e2; border-radius:6px; padding:14px;">
+          <div style="font-weight:600; margin-bottom:12px;">推荐关注</div>
+          <div style="display:flex; margin-bottom:14px;"><div style="width:38px;height:38px;border-radius:50%;background:#aaccdd; margin-right:10px;"></div><div><div>刘大神</div><div style="font-size:12px;color:#888;">摄影博主</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 私信界面：独立一对一聊天（类似微信） -->
+    <div id="messageView" class="message-view hidden">
+      <div class="msg-header">
+        <span class="back-btn" id="backToHomeBtn">← 返回</span>
+        <span>私信</span>
+      </div>
+      <div class="messaging-layout">
+        <!-- 左侧对话列表 -->
+        <div class="conversation-sidebar" id="convSidebar"></div>
+        <!-- 右侧聊天区 -->
+        <div class="chat-panel" id="chatPanel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========= 微博数据 (完全不变) =========
+    const weiboPosts = [
+      { date: '2014/1/25 17:52', content: '明天去拍一组雪景换换心情。', repost: 0, comment: 0, like: 2 },
+      { date: '2014/1/24 22:35', content: '不知道这雪会下到什么时候', repost: 0, comment: 0, like: 5 },
+      { date: '2014/1/20', content: '社会败类可多。', repost: 0, comment: 3, like: 8 },
+      { date: '2014/1/16 18:39', content: '华恩一中到底装修了多少，科技真是发达，真想对我妹说，我们那时候哪有你这么好的条件。', repost: 0, comment: 2, like: 6 },
+      { date: '2014/1/10 11:30', content: '心情真的很差。', repost: 0, comment: 5, like: 8 },
+      { date: '2013/10/20 14:21', content: '感谢贫困生补贴让我买得起相机，我终于不用向室友借相机了', repost: 0, comment: 0, like: 5 },
+      { date: '2013/8/15', content: '兼职赚的钱都放入我的小金库。', repost: 0, comment: 1, like: 5 },
+      { date: '2013/5/18', content: '吃饭睡觉打......', repost: 0, comment: 2, like: 3 },
+      { date: '2013/3/8', content: '节日快乐。', repost: 0, comment: 5, like: 4 },
+      { date: '2013/1/27', content: '眼神里透露出一股猥琐', repost: 0, comment: 1, like: 2 }
+    ];
+
+    const feedContainer = document.getElementById('weiboFeed');
+    function renderFeed() {
+      let html = '';
+      weiboPosts.forEach(p => {
+        html += `<div class="weibo-card">
+          <div class="card-header">
+            <div class="card-avatar"></div>
+            <div class="user-info">
+              <div class="user-name-line">
+                <span class="nickname">易颗小然</span>
+                <span class="weibo-time">${p.date}</span>
+              </div>
+            </div>
+          </div>
+          <div class="weibo-content">${escapeHtml(p.content)}</div>
+          <div class="weibo-actions">
+            <span class="action-item">🔁 ${p.repost}</span>
+            <span class="action-item">💬 ${p.comment}</span>
+            <span class="action-item">❤️ ${p.like}</span>
+          </div>
+        </div>`;
+      });
+      feedContainer.innerHTML = html;
+    }
+    renderFeed();
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    // ========= 私信数据 (一对一独立聊天) =========
+    // 每个对话有独立的消息记录
+    const conversations = [
+      {
+        id: 'douyacai',
+        name: '豆芽菜',
+        avatarIcon: '🌱',
+        avatarBg: '#7f8c8d',
+        isBlocked: false,
+        messages: [
+          { from: 'other', text: '美女，给个微信？', time: '昨天 22:13' }
+        ]
+      },
+      {
+        id: 'jijifu',
+        name: '鸡鸡复唧唧',
+        avatarIcon: '🐔',
+        avatarBg: '#d35400',
+        isBlocked: true,
+        messages: [
+          { from: 'other', text: '每个月给你两万，陪我。', time: '1月20日 14:23' },
+          { from: 'me', text: '滚！！！！', time: '1月20日 14:25' }
+        ]
+      },
+      {
+        id: 'photofan',
+        name: '摄影阿杰',
+        avatarIcon: '📷',
+        avatarBg: '#2c3e50',
+        isBlocked: false,
+        messages: [
+          { from: 'other', text: '你的风景拍得真好看！', time: '1月22日 09:12' },
+          { from: 'me', text: '谢谢，还在练习中', time: '1月22日 10:03' }
+        ]
+      }
+    ];
+
+    let currentConvId = conversations[0]?.id || null;
+
+    // 渲染左侧会话列表
+    function renderConversationList() {
+      const sidebar = document.getElementById('convSidebar');
+      if (!sidebar) return;
+      let html = `<div class="conv-sidebar-header">📩 对话</div>`;
+      conversations.forEach(conv => {
+        const lastMsg = conv.messages.length ? conv.messages[conv.messages.length-1].text : '暂无消息';
+        const lastTime = conv.messages.length ? conv.messages[conv.messages.length-1].time : '';
+        const activeClass = currentConvId === conv.id ? 'active' : '';
+        html += `
+          <div class="conv-item ${activeClass}" data-conv-id="${conv.id}">
+            <div class="conv-avatar" style="background:${conv.avatarBg};">${conv.avatarIcon}</div>
+            <div class="conv-info">
+              <div class="conv-name">
+                ${conv.name}
+                ${conv.isBlocked ? '<span class="blocked-badge">已拉黑</span>' : ''}
+              </div>
+              <div class="conv-last-msg">${escapeHtml(lastMsg.substring(0, 35))}</div>
+            </div>
+            <div class="conv-time">${lastTime}</div>
+          </div>
+        `;
+      });
+      sidebar.innerHTML = html;
+      // 绑定点击事件
+      document.querySelectorAll('.conv-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const cid = el.getAttribute('data-conv-id');
+          if (cid) {
+            currentConvId = cid;
+            renderConversationList(); // 刷新高亮
+            renderChatPanel();
+          }
+        });
+      });
+    }
+
+    // 获取当前时间字符串
+    function getNowTimeStr() {
+      const now = new Date();
+      return `${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    }
+
+    // 渲染右侧聊天面板
+    function renderChatPanel() {
+      const chatPanel = document.getElementById('chatPanel');
+      if (!chatPanel) return;
+      const conv = conversations.find(c => c.id === currentConvId);
+      if (!conv) {
+        chatPanel.innerHTML = `<div class="empty-chat-tip">✨ 请选择一个对话</div>`;
+        return;
+      }
+
+      const isBlocked = conv.isBlocked;
+      const otherName = conv.name;
+      const avatarIcon = conv.avatarIcon;
+      const avatarBg = conv.avatarBg;
+
+      let html = `
+        <div class="chat-panel-header">
+          <div class="chat-header-avatar" style="background:${avatarBg};">${avatarIcon}</div>
+          <div class="chat-header-name">${otherName}</div>
+          ${isBlocked ? '<div class="blocked-header">⛔ 已拉黑 · 无法发送消息</div>' : ''}
+        </div>
+        <div class="messages-area" id="messagesArea">
+      `;
+
+      if (conv.messages.length === 0) {
+        html += `<div style="text-align:center; color:#aaa; padding:30px;">暂无消息，发条私信吧～</div>`;
+      } else {
+        conv.messages.forEach(msg => {
+          const isMe = msg.from === 'me';
+          const rowClass = isMe ? 'msg-right' : 'msg-left';
+          const bubbleClass = isMe ? 'bubble-right' : 'bubble-left';
+          html += `
+            <div class="msg-row ${rowClass}">
+              <div class="bubble-wrapper">
+                <div class="${bubbleClass}">
+                  <div class="bubble-text">${escapeHtml(msg.text)}</div>
+                </div>
+                <div class="msg-time">${msg.time}</div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      if (isBlocked) {
+        html += `<div class="system-tip">⛔ 你已将对方拉黑，无法发送新消息</div>`;
+      }
+
+      html += `</div><div class="msg-input-bar">`;
+      html += `<input type="text" id="msgInput" placeholder="${isBlocked ? '已拉黑，无法发送' : '输入消息...'}" ${isBlocked ? 'disabled' : ''}>`;
+      html += `<button class="send-msg-btn" id="sendMsgBtn" ${isBlocked ? 'disabled' : ''}>发送</button>`;
+      html += `</div>`;
+
+      chatPanel.innerHTML = html;
+
+      // 滚动到底部
+      const msgArea = document.getElementById('messagesArea');
+      if (msgArea) {
+        setTimeout(() => {
+          msgArea.scrollTop = msgArea.scrollHeight;
+        }, 30);
+      }
+
+      // 绑定发送事件
+      const sendBtn = document.getElementById('sendMsgBtn');
+      const inputEl = document.getElementById('msgInput');
+      if (sendBtn && inputEl && !isBlocked) {
+        const sendMessage = () => {
+          const text = inputEl.value.trim();
+          if (!text) return;
+          const newMsg = {
+            from: 'me',
+            text: text,
+            time: getNowTimeStr()
+          };
+          conv.messages.push(newMsg);
+          // 重新渲染聊天区和会话列表（更新最后一条消息预览）
+          renderChatPanel();
+          renderConversationList();
+        };
+        sendBtn.addEventListener('click', sendMessage);
+        inputEl.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') sendMessage();
+        });
+      }
+    }
+
+    // ========= 视图切换 =========
+    const homeView = document.getElementById('homeView');
+    const messageView = document.getElementById('messageView');
+    const messageMenuBtn = document.getElementById('messageMenuBtn');
+    const backToHomeBtn = document.getElementById('backToHomeBtn');
+
+    messageMenuBtn.addEventListener('click', () => {
+      homeView.style.display = 'none';
+      messageView.classList.remove('hidden');
+      // 初始化私信界面
+      if (!window._msgLoaded) {
+        renderConversationList();
+        renderChatPanel();
+        window._msgLoaded = true;
+      } else {
+        renderConversationList();
+        renderChatPanel();
+      }
+    });
+
+    backToHomeBtn.addEventListener('click', () => {
+      homeView.style.display = 'flex';
+      messageView.classList.add('hidden');
+    });
+
+    // 左侧菜单高亮处理
+    document.querySelectorAll('.menu-item').forEach(el => {
+      el.addEventListener('click', function() {
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // 确保homeView初始显示正确
+    homeView.style.display = 'flex';
+  })();
+</script>
+</body>
+</html>

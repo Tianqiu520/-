@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>万搜百科</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif}
+body{background:#fff;color:#333;line-height:1.6}
+
+/* 顶部 */
+.top{width:1000px;margin:0 auto;padding:15px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.logo{font-size:26px;font-weight:bold;color:#2d78f4}
+.search{display:flex;width:420px}
+.search input{flex:1;height:34px;padding:0 10px;border:1px solid #ccc;border-right:none;outline:none}
+.search button{width:90px;height:34px;background:#2d78f4;color:#fff;border:none;cursor:pointer}
+
+/* 主体布局 */
+.container{width:1000px;margin:20px auto;display:flex;gap:20px}
+.main{flex:1}
+.sidebar{width:280px}
+
+/* 词条卡片 */
+.card{padding:15px 20px;border:1px solid #eee;border-radius:8px;margin-bottom:15px;background:#fdfdfd}
+.card h2{font-size:18px;color:#2d78f4;margin-bottom:8px;cursor:pointer}
+.card p{font-size:14px;color:#444;margin-bottom:5px}
+
+/* 右侧新闻 */
+.side-box{border:1px solid #eee;border-radius:8px;padding:15px;background:#fafafa}
+.side-box h3{font-size:15px;margin-bottom:12px;color:#333}
+.side-box ul{list-style:none}
+.side-box li{font-size:13px;margin-bottom:8px;color:#666}
+
+/* 内容详情页 */
+.content{display:none;padding:20px;border:1px solid #eee;border-radius:8px;background:#fff}
+.content.active{display:block}
+.back{color:#2d78f4;cursor:pointer;margin-bottom:15px}
+.content h1{font-size:22px;margin-bottom:15px}
+.content p{font-size:15px;line-height:1.8;margin-bottom:10px}
+.date{color:#666;font-size:13px;margin-bottom:10px}
+/* 新增链接样式，统一风格 */
+.content a{color:#2d78f4;text-decoration:none;cursor:pointer}
+.content a:hover{text-decoration:underline}
+</style>
+</head>
+
+<body>
+
+<!-- 顶部：LOGO + 搜索框 -->
+<div class="top">
+  <div class="logo">万搜百科</div>
+  <div class="search">
+    <input type="text" placeholder="输入词条搜索">
+    <button>搜索</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 左侧主内容 -->
+  <div class="main">
+    <!-- 首页词条列表 -->
+    <div id="list" class="content active">
+      <div class="card" onclick="show('c1')">
+        <h2>邱汲村简介</h2>
+        <p>地处华恩泽施江畔、丘陵环抱之地，是一座藏着水脉灵韵的古村……</p>
+      </div>
+      <div class="card" onclick="show('c2')">
+        <h2>邱汲村麦田连环奸杀案</h2>
+        <p>2002年11月25日 本报讯 案件尚未破获，警方征集线索……</p>
+      </div>
+      <div class="card" onclick="show('c3')">
+        <h2>男子酗酒坠江身亡 家中独子遭长期家暴引关注</h2>
+        <p>1998年10月21日 华恩市邱汲村泽施江发生意外溺水事件……</p>
+      </div>
+    </div>
+
+    <!-- 详情1 -->
+    <div id="c1" class="content">
+      <div class="back" onclick="show('list')">← 返回</div>
+      <h1>邱汲村</h1>
+      <!-- 新增梧望园跳转链接 -->
+      <p>地处华恩泽施江畔、丘陵环抱之地，是一座藏着水脉灵韵的古村。村名“邱汲”二字，藏着世代取水的智慧与风水吉意——“邱”为丘岭之地，“汲”乃引井取水、润泽民生，合而寓意“依山而居、汲水而安”，自古便传“名正水旺、福泽绵长”。</p>
+      <p>因乡村拆迁安置规划，邱汲村村民多数已搬迁至<a href="wuwangyuan.html">梧望园</a>安置小区，<a href="wuwangyuan.html">梧望园</a>也成为邱汲村村民主要的聚居地。</p>
+    </div>
+
+    <!-- 详情2 -->
+    <div id="c2" class="content">
+      <div class="back" onclick="show('list')">← 返回</div>
+      <h1>邱汲村麦田连环奸杀案</h1>
+      <div class="date">2002年11月25日 本报讯</div>
+      <p>截至2002年深秋，发生在华恩市邱汲村郊野麦田的系列奸杀案件，经警方长期侦查仍未抓获真凶，成为当地影响恶劣的悬案。受限于当前DNA检测技术尚不成熟、物证保存条件有限及比对数据库空白，案件侦办陷入瓶颈，引发周边村民持续不安。</p>
+      <p>自2000年夏季起，郊区及邻近乡镇麦田、荒地处先后发生两起针对年轻女性的恶性奸杀案件。受害者均为独自途经田间小路时遭袭击，遇害后遗体被藏匿于麦垄、沟渠等隐蔽位置，现场破坏严重，可提取有效痕迹极少。凶手作案手法隐蔽、反侦察意识较强，未留下清晰指纹、足迹等直接线索。</p>
+      <p>警方在现场勘查中，曾提取到少量疑似嫌疑人遗留的生物物证，本寄望于DNA技术锁定身份。但据办案民警介绍，目前DNA检测技术仍处早期应用阶段，对野外环境下经日晒、雨淋、潮湿降解的微量检材，难以稳定检出有效图谱；加之全国范围DNA数据库尚未建立，无法进行大规模比对排查，仅能依靠传统走访、摸排等方式开展工作，收效甚微。</p>
+      <p>因技术条件不足，案件迟迟无法取得突破，周边村庄人心惶惶。不少村民表示，入秋后天色转短，妇女、孩童已不敢单独经过田间与偏僻路段，乡村安全焦虑持续蔓延。</p>
+      <p>警方在此呼吁知情人士以及目击者提供线索。</p>
+    </div>
+
+    <!-- 详情3 -->
+    <div id="c3" class="content">
+      <div class="back" onclick="show('list')">← 返回</div>
+      <h1>男子酗酒坠江身亡 家中独子遭长期家暴引关注</h1>
+      <div class="date">1998年10月21日 本报讯</div>
+      <p>今日，华恩市邱汲村泽施江发生一起意外溺水事件，男子邱某因过量饮酒失控跌落江中，经多方救援无果后不幸身亡，其身后留下的家庭悲剧与家暴隐患引发社会广泛关注。</p>
+      <p>据现场目击者回忆，事发当日傍晚，邱某在泽施江沿岸徘徊时已明显醉酒，步态踉跄且言语含糊，不慎失足坠入湍急江水中。附近群众发现后立即报警并参与施救，消防、公安等部门迅速赶赴现场展开打捞，但因江水流速较快、邱某酒精中毒意识模糊，最终未能挽回其生命。</p>
+      <p>警方调查显示，邱某长期有酗酒习惯，此次意外系其酒后失控导致。更令人揪心的是，邱某妻子已于五年前离家出走，家中仅留十四岁独子一人，今日还是其子生日。多位邻居反映，邱某醉酒后常情绪暴躁，对年幼的儿子长期存在打骂行为，疑似存在酗酒家暴情形，孩子长期处于被暴力对待的环境中，身心健康受到严重影响。</p>
+      <p>事件发生后，当地民政、妇联等部门已介入调查，重点关注孩子的监护与救助问题。同时，警方正进一步核实家暴相关细节，依法依规处理后续事宜，同时提醒广大市民引以为戒，理性看待饮酒行为，切实履行家庭责任，避免类似悲剧重演。</p>
+    </div>
+  </div>
+
+  <!-- 右侧新闻栏（点不进去） -->
+  <div class="sidebar">
+    <div class="side-box">
+      <h3>相关新闻</h3>
+      <ul>
+        <li>华恩市近年乡村建设规划公布</li>
+        <li>华恩市警方开展陈年悬案梳理行动</li>
+        <li>泽施江沿岸安全防护工程启动</li>
+        <li>家暴防治与未成年人保护宣传</li>
+        <li>乡村安全夜间巡逻制度落实</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.content').forEach(el => {
+    el.classList.remove('active')
+  })
+  document.getElementById(id).classList.add('active')
+}
+</script>
+</body>
+</html>

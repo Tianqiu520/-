@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>易然云端相册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #0b0a0c;
+            background-image: radial-gradient(circle at 15% 30%, #1e1a1f 1px, transparent 1px);
+            background-size: 28px 28px;
+            font-family: 'Courier New', 'Segoe UI', 'Monaco', monospace;
+            color: #cdc9c2;
+            padding: 2rem 1.5rem 4rem;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 噪点效果 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: repeating-radial-gradient(circle at 20% 30%, rgba(30,20,25,0.2) 0px, rgba(0,0,0,0.25) 2px, transparent 3px);
+            z-index: 999;
+            opacity: 0.35;
+            mix-blend-mode: overlay;
+        }
+
+        /* 主容器 - 间隙拉大 */
+        .gallery {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3.2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 每一行间隙刻意增大 */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 3rem 3.5rem;
+            background: rgba(10, 8, 12, 0.25);
+            backdrop-filter: blur(1px);
+            padding: 1.2rem 0.8rem;
+            border-left: 1px solid #4e3e3e40;
+        }
+
+        /* 相片卡片 */
+        .photo-card {
+            flex: 0 0 auto;
+            width: 220px;
+            background: #1f1b1e;
+            box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #5f4c3c30;
+            padding: 12px 12px 20px 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.02) translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+            filter: brightness(1.02) contrast(1.1);
+            background: #272126;
+        }
+
+        .photo-img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background-color: #0e0b0d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid #74675e30;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .photo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(0.2) contrast(1.05) brightness(0.92);
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            text-align: center;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            color: #aa9f92;
+            border-top: 1px dashed #5a4b3f;
+            padding-top: 10px;
+            margin-top: 4px;
+        }
+
+        .photo-card::after {
+            content: "⛧";
+            position: absolute;
+            bottom: 6px;
+            right: 8px;
+            font-size: 12px;
+            opacity: 0.3;
+            color: #ab8e64;
+            font-family: monospace;
+        }
+
+        /* 弹窗遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #020101dd;
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease;
+            cursor: pointer;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 85vw;
+            max-height: 85vh;
+            background: #181214;
+            border: 2px solid #9b7a64;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 10px #2e221b;
+            padding: 20px 20px 18px;
+            text-align: center;
+            position: relative;
+            cursor: default;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 70vh;
+            border: 1px solid #c7aa8a;
+            box-shadow: 4px 4px 20px black;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 8px;
+            right: 14px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #cfa67b;
+            cursor: pointer;
+            background: none;
+            border: none;
+            text-shadow: 0 0 3px black;
+        }
+
+        /* 选择弹窗 */
+        .choice-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #0f090c;
+            border: 2px solid #876e58;
+            padding: 2rem 2.2rem;
+            z-index: 3000;
+            width: 340px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 0 50px rgba(88, 44, 29, 0.6);
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.25s ease;
+            font-family: monospace;
+        }
+
+        .choice-modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .choice-modal p {
+            font-size: 1.6rem;
+            letter-spacing: 4px;
+            margin-bottom: 2rem;
+            color: #e7cfb0;
+            text-shadow: 2px 2px 0 #3d2b1f;
+            border-bottom: 1px solid #8f6a4e;
+            display: inline-block;
+            padding-bottom: 8px;
+        }
+
+        .choice-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            background: #241e1d;
+            border: 1px solid #765d48;
+            color: #f0ddc7;
+            font-size: 1.3rem;
+            padding: 12px 0;
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            transition: all 0.2s;
+            letter-spacing: 2px;
+        }
+
+        .choice-btn:hover {
+            background: #4f3428;
+            border-color: #bf9a74;
+            box-shadow: 0 0 12px #b27d56;
+            color: white;
+            transform: scale(0.98);
+        }
+
+        .signature {
+            text-align: center;
+            margin-top: 70px;
+            opacity: 0.4;
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+
+        /* 图片加载失败时的样式 */
+        .photo-img img.error-load {
+            opacity: 0.5;
+            filter: grayscale(0.8);
+        }
+    </style>
+</head>
+<body>
+
+<div class="gallery">
+    <!-- 第一行：xiaoqv.jpg -->
+    <div class="row">
+        <div class="photo-card" data-img="xiaoqv.jpg" data-time="2014/1/26 21:32">
+            <div class="photo-img">
+                <img src="xiaoqv.jpg" alt="xiaoqv" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🕸 2014/1/26 21:32</div>
+        </div>
+    </div>
+
+    <!-- 第二行：jinxuexiao.jpg, houmen.jpg -->
+    <div class="row">
+        <div class="photo-card" data-img="jinxuexiao.jpg" data-time="2014/1/26 16:25">
+            <div class="photo-img">
+                <img src="jinxuexiao.jpg" alt="jinxuexiao" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">⛩ 2014/1/26 16:25</div>
+        </div>
+        <div class="photo-card" data-img="houmen.jpg" data-time="2014/1/25 20:10">
+            <div class="photo-img">
+                <img src="houmen.jpg" alt="houmen" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🚪 2014/1/25 20:10</div>
+        </div>
+    </div>
+
+    <!-- 第三行：zhengmen.jpg, jiebian.jpg -->
+    <div class="row">
+        <div class="photo-card" data-img="zhengmen.jpg" data-time="2014/1/25 10:27">
+            <div class="photo-img">
+                <img src="zhengmen.jpg" alt="zhengmen" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🏛 2014/1/25 10:27</div>
+        </div>
+        <div class="photo-card" data-img="jiebian.jpg" data-time="2013/10/25">
+            <div class="photo-img">
+                <img src="jiebian.jpg" alt="jiebian" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🌿 2013/10/25  16:25</div>
+        </div>
+    </div>
+
+    <!-- 第四行：lumao.jpg, lumao2.jpg -->
+    <div class="row">
+        <div class="photo-card" data-img="lumao.jpg" data-time="2013/11/21 15:28">
+            <div class="photo-img">
+                <img src="lumao.jpg" alt="lumao" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🐈 2013/11/21 15:28</div>
+        </div>
+        <div class="photo-card" data-img="lumao2.jpg" data-time="2013/11/21 15:29">
+            <div class="photo-img">
+                <img src="lumao2.jpg" alt="lumao2" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🐾 2013/11/21 15:29</div>
+        </div>
+    </div>
+
+    <!-- 第五行：xiaoyuan.jpg -->
+    <div class="row">
+        <div class="photo-card" data-img="xiaoyuan.jpg" data-time="2013/11/30 16:37">
+            <div class="photo-img">
+                <img src="xiaoyuan.jpg" alt="xiaoyuan" onerror="this.style.opacity='0.5';this.style.filter='grayscale(0.8)'">
+            </div>
+            <div class="timestamp">🏫 2013/11/30 16:37</div>
+        </div>
+    </div>
+</div>
+<div class="signature">✦ 记录 ✦</div>
+
+<!-- 图片放大弹窗 -->
+<div id="imageModal" class="modal-overlay">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <img id="modalImg" src="" alt="放大相片">
+        <div id="modalTime" style="margin-top: 12px; font-size:0.8rem; color:#b8a68b;"></div>
+    </div>
+</div>
+
+<!-- 选择弹窗 -->
+<div id="choiceOverlay" class="choice-modal">
+    <p>⚠️ 抉择之刻 ⚠️</p>
+    <div class="choice-buttons">
+        <button class="choice-btn" id="alertBtn">🚨 报警</button>
+        <button class="choice-btn" id="ignoreBtn">🌑 不报警</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== 图片点击放大功能 ==========
+        const cards = document.querySelectorAll('.photo-card');
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalTimeSpan = document.getElementById('modalTime');
+        const closeModalBtn = document.querySelector('.modal-close');
+
+        function openModal(imgSrc, timeStr, imgName) {
+            modalImg.src = imgSrc;
+            modalTimeSpan.innerText = `⏱ ${timeStr}  ·  ${imgName || ''}`;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const imgEl = card.querySelector('.photo-img img');
+                const imgSrc = imgEl.src;
+                const timeRaw = card.getAttribute('data-time');
+                const imgOriginal = card.getAttribute('data-img') || '相片';
+                openModal(imgSrc, timeRaw, imgOriginal);
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // ========== 定时弹窗逻辑 ==========
+        let timer30 = null;
+        let timerAfterFirst = null;
+        let timerAfterSecond = null;
+        let isSequenceStarted = false;
+        let choiceShown = false;
+
+        // 弹出 qiushijing.jpg
+        function showQiushiJing() {
+            const firstModal = document.createElement('div');
+            firstModal.className = 'modal-overlay';
+            firstModal.id = 'tempQiushi1';
+            firstModal.style.zIndex = '2100';
+            firstModal.innerHTML = `
+                <div class="modal-content" style="background:#0e070b; border-color:#b87c54;">
+                    <span class="modal-close" style="color:#cf9a6e;">✕</span>
+                    <img src="qiushijing.jpg" alt="qiushijing" onerror="this.src='https://picsum.photos/id/160/800/600';this.style.opacity='0.7'">
+                    <div style="margin-top:14px; font-size:0.85rem; color:#be9a79;">⏤ 2014/1/26 22:01 ⏤<br>「实时传输 」</div>
+                </div>
+            `;
+            document.body.appendChild(firstModal);
+            const closeBtn = firstModal.querySelector('.modal-close');
+            const closeFunc = () => {
+                if (firstModal && firstModal.remove) firstModal.remove();
+            };
+            closeBtn.addEventListener('click', closeFunc);
+            firstModal.addEventListener('click', (e) => {
+                if (e.target === firstModal) closeFunc();
+            });
+            setTimeout(() => firstModal.classList.add('active'), 10);
+            return firstModal;
+        }
+
+        // 弹出 qiushijing2.jpg
+        function showQiushiJing2() {
+            const secondModal = document.createElement('div');
+            secondModal.className = 'modal-overlay';
+            secondModal.id = 'tempQiushi2';
+            secondModal.style.zIndex = '2150';
+            secondModal.innerHTML = `
+                <div class="modal-content" style="background:#110a0d; border-color:#ae7e5b;">
+                    <span class="modal-close" style="color:#cf9a6e;">✕</span>
+                    <img src="qiushijing2.jpg" alt="qiushijing2" onerror="this.src='https://picsum.photos/id/161/800/600';this.style.opacity='0.7'">
+                    <div style="margin-top:14px; font-size:0.85rem; color:#be9a79;">⏤ 2014/1/26 22:01 ⏤<br>「 实时传输」</div>
+                </div>
+            `;
+            document.body.appendChild(secondModal);
+            const closeBtn2 = secondModal.querySelector('.modal-close');
+            const closeFunc2 = () => {
+                if (secondModal && secondModal.remove) secondModal.remove();
+            };
+            closeBtn2.addEventListener('click', closeFunc2);
+            secondModal.addEventListener('click', (e) => {
+                if (e.target === secondModal) closeFunc2();
+            });
+            setTimeout(() => secondModal.classList.add('active'), 10);
+            return secondModal;
+        }
+
+        // 显示选择框
+        function showFinalChoice() {
+            if (choiceShown) return;
+            choiceShown = true;
+            const choiceBox = document.getElementById('choiceOverlay');
+            if (choiceBox) {
+                choiceBox.classList.add('active');
+                // 添加背景暗影
+                let shadowDiv = document.getElementById('dynamicShadow');
+                if (!shadowDiv) {
+                    shadowDiv = document.createElement('div');
+                    shadowDiv.id = 'dynamicShadow';
+                    shadowDiv.style.position = 'fixed';
+                    shadowDiv.style.top = 0;
+                    shadowDiv.style.left = 0;
+                    shadowDiv.style.width = '100%';
+                    shadowDiv.style.height = '100%';
+                    shadowDiv.style.background = 'radial-gradient(circle, rgba(0,0,0,0.5), #000000aa)';
+                    shadowDiv.style.pointerEvents = 'none';
+                    shadowDiv.style.zIndex = '2999';
+                    document.body.appendChild(shadowDiv);
+                }
+            }
+        }
+
+        // 启动计时链
+        function startTimeChain() {
+            if (isSequenceStarted) return;
+            isSequenceStarted = true;
+
+            timer30 = setTimeout(() => {
+                showQiushiJing();
+
+                timerAfterFirst = setTimeout(() => {
+                    showQiushiJing2();
+
+                    timerAfterSecond = setTimeout(() => {
+                        showFinalChoice();
+                    }, 3000);
+                }, 3000);
+            }, 30000);
+        }
+
+        startTimeChain();
+
+        // ========== 选择按钮处理 ==========
+        const alertBtn = document.getElementById('alertBtn');
+        const ignoreBtn = document.getElementById('ignoreBtn');
+
+        if (alertBtn) {
+            alertBtn.addEventListener('click', () => {
+                location.href = "baojing.html";
+            });
+        }
+        if (ignoreBtn) {
+            ignoreBtn.addEventListener('click', () => {
+                location.href = "bubaojing.html";
+            });
+        }
+
+        // 页面关闭前清理计时器
+        window.addEventListener('beforeunload', () => {
+            if (timer30) clearTimeout(timer30);
+            if (timerAfterFirst) clearTimeout(timerAfterFirst);
+            if (timerAfterSecond) clearTimeout(timerAfterSecond);
+        });
+
+        // ========== 诡异背景闪烁 ==========
+        let flicker = setInterval(() => {
+            const bodyBg = document.body;
+            if (bodyBg && Math.random() > 0.85) {
+                bodyBg.style.transition = 'background 0.3s';
+                bodyBg.style.backgroundColor = '#0b080f';
+                setTimeout(() => {
+                    bodyBg.style.backgroundColor = '';
+                }, 200);
+            }
+        }, 4000);
+
+        window.addEventListener('beforeunload', () => {
+            if (flicker) clearInterval(flicker);
+        });
+    })();
+</script>
+</body>
+</html>

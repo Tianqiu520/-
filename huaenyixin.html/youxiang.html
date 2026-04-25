@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>安全邮箱</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background: #eef2f5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    box-shadow: 0 0 20px rgba(0,0,0,0.05);
+}
+
+/* 左侧导航 */
+.left {
+    width: 240px;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    padding: 24px 20px;
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1e6df2, #0a5ad9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    border-bottom: 1px solid #eef2f9;
+    letter-spacing: 1px;
+}
+
+.menu {
+    padding: 14px 24px;
+    margin: 6px 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.menu:hover {
+    background: #f1f5f9;
+    color: #1e6df2;
+}
+
+.menu.active {
+    background: #e8f0fe;
+    color: #1e6df2;
+    font-weight: 600;
+}
+
+/* 右侧主区域 */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.header {
+    background: #ffffff;
+    padding: 0 28px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2edf2;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.header-left {
+    font-size: 14px;
+    color: #5b6e8c;
+    background: #f1f5f9;
+    padding: 6px 14px;
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-right {
+    font-size: 14px;
+    color: #1e466e;
+    font-weight: 500;
+    background: #eef3fc;
+    padding: 6px 14px;
+    border-radius: 30px;
+}
+
+/* 邮件列表区域 */
+.mail-list {
+    background: #ffffff;
+    border-bottom: 1px solid #e9edf2;
+    overflow-y: auto;
+    max-height: 280px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.mail-item {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f0f2f6;
+    cursor: pointer;
+    transition: 0.1s linear;
+}
+
+.mail-item:hover {
+    background: #fafcff;
+}
+
+.mail-title {
+    font-weight: 500;
+    font-size: 15px;
+    color: #0f2b3d;
+    letter-spacing: -0.2px;
+}
+
+.mail-preview {
+    font-size: 12px;
+    color: #6c7f8f;
+    margin-top: 4px;
+    display: flex;
+    gap: 12px;
+}
+
+/* 内容区域 */
+.content {
+    flex: 1;
+    background: #ffffff;
+    margin: 16px 24px 24px 24px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+    padding: 32px 36px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1e2f3e;
+    position: relative;
+}
+
+/* 返回按钮通用样式 */
+.secret-return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f0f4f9;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1e6df2;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.secret-return-btn:hover {
+    background: #e6edf6;
+    transform: translateY(-1px);
+}
+
+/* 密码弹窗样式 - 增加取消按钮布局 */
+.password-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.password-card {
+    background: white;
+    width: 360px;
+    border-radius: 32px;
+    box-shadow: 0 25px 40px rgba(0,0,0,0.2);
+    padding: 28px 24px 32px;
+    text-align: center;
+    animation: fadeSlide 0.2s ease;
+    position: relative;
+}
+
+.password-card h3 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #0c4e8c;
+}
+
+.password-card p {
+    font-size: 14px;
+    color: #5f6c80;
+    margin-bottom: 24px;
+}
+
+.password-card input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #cfdfed;
+    border-radius: 40px;
+    font-size: 16px;
+    outline: none;
+    transition: 0.2s;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.password-card input:focus {
+    border-color: #1e6df2;
+    box-shadow: 0 0 0 3px rgba(30,109,242,0.1);
+}
+
+.password-card .button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.password-card button {
+    flex: 1;
+    background: #1e6df2;
+    border: none;
+    padding: 10px 0;
+    border-radius: 40px;
+    color: white;
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.password-card button.cancel-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.password-card button.cancel-btn:hover {
+    background: #cbd5e1;
+}
+
+.password-card button:hover {
+    background: #0f5ad9;
+}
+
+.error-msg {
+    color: #dc4c4c;
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #edf2f7;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="left">
+        <div class="logo">📮 安全邮箱</div>
+        <div class="menu" data-folder="inbox">📥 收件箱</div>
+        <div class="menu" data-folder="starred">⭐ 星标邮件</div>
+        <div class="menu" data-folder="drafts">📝 草稿箱</div>
+        <div class="menu" data-folder="sent">📤 已发送</div>
+        <div class="menu" data-folder="trash">🗑️ 已删除</div>
+    </div>
+    <div class="main">
+        <div class="header">
+            <div class="header-left">🔍 本地邮件</div>
+            <div class="header-right">qiushi@123.com</div>
+        </div>
+        <!-- 邮件列表容器 -->
+        <div class="mail-list" id="mailListContainer">
+            <!-- 动态渲染邮件列表 -->
+        </div>
+        <div class="content" id="contentBox">
+            <div style="display:flex; align-items:center; justify-content:center; height:100%; color:#94a3b8; flex-direction:column; gap:12px;">
+                <span>📬 请从左侧文件夹选择</span>
+                <span style="font-size:13px;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 邮件数据库 ----------
+    const mailDatabase = {};
+
+    // 1. 已发送：《背影》教案 (无法打开)
+    mailDatabase.sent_1 = {
+        id: "sent_1",
+        title: "《背影》教案",
+        folder: "sent",
+        preview: "无法预览，邮件已损坏",
+        locked: false,
+        canOpen: false,
+        content: `<div style="background:#fff6e5; border-radius:20px; padding:28px; text-align:center;">
+                    <span style="font-size:48px;">📎🚫</span>
+                    <h3 style="margin:12px 0 8px;">无法打开此邮件</h3>
+                    <p style="color:#aa6f3c;">《背影》教案文件格式错误或已被服务器移除。</p>
+                    <div style="font-size:13px; margin-top:20px;">错误码: 0x800B0101 · 禁止访问</div>
+                    <button class="secret-return-btn" id="backFromErrorBtn" style="margin-top:24px;">← 返回邮件列表</button>
+                  </div>`
+    };
+
+    // 2. 草稿箱：《她》- 直接展示悲痛回忆 + 返回按钮
+    mailDatabase.draft_her = {
+        id: "draft_her",
+        title: "《她》",
+        folder: "drafts",
+        preview: "天没亮，收拾东西，一声不吭，自己逃了...",
+        locked: false,
+        canOpen: true,
+        content: `<div style="font-family: 'Segoe UI', 'Microsoft YaHei'; line-height:1.7;">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                        <button class="secret-return-btn" id="returnFromHerBtn">← 返回邮件列表</button>
+                    </div>
+                    <h3 style="color:#2c3e4e; border-left: 4px solid #b91c1c; padding-left: 16px; margin-bottom: 20px;">《她》 · 残稿</h3>
+                    <p style="margin-bottom: 12px;">天没亮，收拾东西，一声不吭，自己逃了。<br>她逃离了地狱，把我一个人，留在地狱里。</p>
+                    <p style="margin-bottom: 12px;">她走之后，我爸所有的火气，所有的怨气，全都撒在我身上。<br>以前打她，后来打我。<br>以前她还能护我一下，她一走，我连一个挡在前面的人都没有了。</p>
+                    <p style="margin-bottom: 12px;">挨打、挨骂、受气、挨饿。<br>所有苦，所有痛，都是我一个人扛。</p>
+                    <p style="margin-bottom: 12px;">我不怪她想活命。<br>我知道她过得苦，我知道她被打怕了。<br>可我一辈子过不去的是——</p>
+                    <p style="margin-bottom: 12px;">她逃命的时候，没有回头看我一眼。</p>
+                    <p style="margin-bottom: 12px;">她明明知道，她一走，我就要替她挨打。<br>她明明知道，留下来的那个孩子，会活得多难。<br>可她还是走了。<br>她选择了她自己的人生，放弃了我。<br>我永远记得那个母亲节。</p>
+                    <hr style="margin: 24px 0; border-color:#e9eef3;">
+                    <div style="color:#6c7a89; font-size:13px;">草稿保存于 2009.04.05 02:13</div>
+                </div>`
+    };
+
+    // 3. 草稿箱：《我的秘密》加密 + 解锁后日记带返回按钮
+    mailDatabase.draft_secret = {
+        id: "draft_secret",
+        title: "我的秘密",
+        folder: "drafts",
+        preview: "🔒 受密码保护 · 输入密码查看",
+        locked: true,
+        password: "19930509",
+        canOpen: true,
+        content: "<div style='text-align:center; padding: 40px;'><span style='font-size:28px;'>🔐</span><br/><strong>此邮件已加密</strong><br/>需要密码查看内容</div>",
+        // 动态生成日记内容（带返回按钮）
+        generateSecretContent: function() {
+            return `<div style="font-family: 'Segoe UI', 'Georgia', serif; background:#fef9e6; padding:24px; border-radius:24px; position:relative;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+                            <h3 style="color:#8b5a2b; margin:0;">📔 邱实的日记 · 加密解锁</h3>
+                            <button class="secret-return-btn" id="returnFromSecretBtn">← 返回邮件列表</button>
+                        </div>
+                        <hr style="margin:12px 0 20px 0; border-color:#f0e2c5;">
+                        <p><strong>2000年6月27日 晴</strong><br>天气好热，走几步就发汗，我就进了阿香的家问她讨水喝。<br>她穿得好凉快，只穿了一件吊带和短裤。<br>我犯错了，但是，我怎么......</p>
+                        <p><strong>2000年8月17日</strong><br>这天气已经没人愿意出门......但我还要干活。<br>桃桃说晚上要来我家写作业。<br>对不起。</p>
+                        <p><strong>2002年7月15日</strong><br>我已经不会感到害怕了。</p>
+                        <p><strong>2003年3月25日</strong><br>我终于离开那里了，那里有我最痛苦的回忆。</p>
+                        <p><strong>2006年9月10日</strong><br>今天找到工作了。</p>
+                        <p><strong>2013年9月5日</strong><br>班里有个学生还挺可爱的，问问goose要不要，登录账号是什么来着，看看大Z购物平台就知道了。</p>
+                        <p><strong>2014年1月16日</strong><br>好漂亮的女孩。</p>
+                        <div style="margin-top:24px; font-size:12px; color:#ad8b67; border-top:1px dashed #eeddbb; padding-top:14px;">—— 日记本残页，字迹潦草 ——<br>🔓 已解锁，阅后即焚风格</div>
+                    </div>`;
+        }
+    };
+
+    // 补全其他文件夹占位内容
+    mailDatabase.inbox_demo = {
+        id: "inbox_demo",
+        title: "系统通知 · 安全存储",
+        folder: "inbox",
+        preview: "草稿箱含有加密信件",
+        locked: false,
+        canOpen: true,
+        content: "<div><h3>📎 安全提醒：请保障个人信息安全。</h3><p></p><p></p><button class='secret-return-btn' id='backFromInboxBtn' style='margin-top:20px;'>← 返回邮件列表</button></div>"
+    };
+    mailDatabase.starred_help = {
+        id: "starred_help",
+        title: "⭐ 重要提示",
+        folder: "starred",
+        preview: "",
+        locked: false,
+        canOpen: true,
+        content: "<div><h3>⭐ 星标指引</h3><p>这里空空如也</p><button class='secret-return-btn' id='backFromStarBtn' style='margin-top:20px;'>← 返回邮件列表</button></div>"
+    };
+    mailDatabase.trash_empty = {
+        id: "trash_empty",
+        title: "回收站为空",
+        folder: "trash",
+        preview: "暂无已删除邮件",
+        locked: false,
+        canOpen: true,
+        content: "<div style='text-align:center;padding:30px;'>🗑️ 已删除文件夹空空如也<br><button class='secret-return-btn' id='backFromTrashBtn' style='margin-top:20px;'>← 返回邮件列表</button></div>"
+    };
+    if(!mailDatabase.inbox_extra) {
+        mailDatabase.inbox_extra = {
+            id: "inbox_extra",
+            title: "欢迎使用安全邮箱",
+            folder: "inbox",
+            preview: "",
+            locked: false,
+            canOpen: true,
+            content: "<div><h3>📮qiushi@123.com，欢迎使用安全邮箱。</h3><p></p><button class='secret-return-btn' id='backFromWelcomeBtn' style='margin-top:20px;'>← 返回邮件列表</button></div>"
+        };
+    }
+
+    // 辅助函数：根据文件夹获取邮件列表
+    function getMailsByFolder(folder) {
+        let mails = [];
+        for (let key in mailDatabase) {
+            if (mailDatabase[key].folder === folder) {
+                mails.push(mailDatabase[key]);
+            }
+        }
+        if (folder === 'drafts') {
+            mails.sort((a,b) => {
+                if (a.title === '《她》') return -1;
+                if (b.title === '《她》') return 1;
+                if (a.title === '我的秘密') return 1;
+                if (b.title === '我的秘密') return -1;
+                return 0;
+            });
+        }
+        return mails;
+    }
+
+    let currentFolder = "drafts";
+    let currentActiveMenuElem = null;
+
+    // 刷新当前文件夹视图 (邮件列表 + 右侧默认内容)
+    function refreshCurrentFolderView() {
+        renderMailList(currentFolder);
+        setDefaultContentByFolder(currentFolder);
+        // 重新绑定全局返回按钮（防止动态内容里的返回按钮失效）
+        bindReturnButtonsInContent();
+    }
+    
+    // 设置右侧默认内容
+    function setDefaultContentByFolder(folder) {
+        const contentBox = document.getElementById('contentBox');
+        if (folder === 'sent') {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px; color:#5a687c;">✉️ 已发送文件夹<br>《背影》教案无法打开，点击即可查看错误提示。</div>`;
+        } else if (folder === 'trash') {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px; color:#a0abb9;">🗑️ 已删除邮件为空</div>`;
+        } else if (folder === 'starred') {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px;">⭐ 星标邮件</div>`;
+        } else if (folder === 'inbox') {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px; color:#8192aa;">📬 收件箱 · 点击邮件查看详情</div>`;
+        } else if (folder === 'drafts') {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px; color:#677f9b;">📝 草稿箱共有2封草稿<br>《她》与《我的秘密》</div>`;
+        } else {
+            contentBox.innerHTML = `<div style="text-align:center; padding:40px;">📂 请选择邮件查看</div>`;
+        }
+        bindReturnButtonsInContent();
+    }
+
+    // 全局绑定所有 .secret-return-btn 按钮（用于从内容区域返回邮件列表）
+    function bindReturnButtonsInContent() {
+        const allReturnBtns = document.querySelectorAll('.secret-return-btn');
+        allReturnBtns.forEach(btn => {
+            // 避免重复绑定
+            if(btn.getAttribute('data-listener')) return;
+            btn.setAttribute('data-listener', 'true');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                refreshCurrentFolderView();
+            });
+        });
+    }
+
+    // 渲染邮件列表
+    function renderMailList(folder) {
+        const container = document.getElementById('mailListContainer');
+        if (!container) return;
+        const mails = getMailsByFolder(folder);
+        if (mails.length === 0) {
+            container.innerHTML = `<div style="padding: 40px; text-align:center; color:#9aaebf;">📭 暂无邮件</div>`;
+            return;
+        }
+        let html = '';
+        for (let mail of mails) {
+            let lockIcon = mail.locked ? '🔒 ' : '📄 ';
+            let previewText = mail.preview || (mail.title + ' ...');
+            html += `
+                <div class="mail-item" data-mail-id="${mail.id}" data-folder="${mail.folder}" data-locked="${mail.locked}" data-canopen="${mail.canOpen !== undefined ? mail.canOpen : true}">
+                    <div class="mail-title">${lockIcon} ${escapeHtml(mail.title)}</div>
+                    <div class="mail-preview">${escapeHtml(previewText)}</div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        container.querySelectorAll('.mail-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const mailId = el.getAttribute('data-mail-id');
+                const mail = mailDatabase[mailId];
+                if (mail) {
+                    handleMailClick(mail);
+                } else {
+                    document.getElementById('contentBox').innerHTML = `<div style="color:#8b5a5a;">邮件不存在或已被移除。</div>`;
+                }
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 处理邮件点击
+    function handleMailClick(mail) {
+        // 无法打开的情况（背影教案）
+        if (mail.canOpen === false) {
+            document.getElementById('contentBox').innerHTML = mail.content;
+            bindReturnButtonsInContent(); // 确保返回按钮可用
+            return;
+        }
+        // 加密邮件（我的秘密）
+        if (mail.locked === true && mail.id === 'draft_secret') {
+            showPasswordModalForSecret(mail);
+            return;
+        }
+        // 普通邮件
+        if (mail.content) {
+            document.getElementById('contentBox').innerHTML = mail.content;
+            bindReturnButtonsInContent();
+        } else {
+            document.getElementById('contentBox').innerHTML = `<div>无内容</div>`;
+        }
+    }
+    
+    // 密码弹窗：支持取消返回，并且取消时回到邮件列表
+    function showPasswordModalForSecret(mail) {
+        const existingOverlay = document.querySelector('.password-overlay');
+        if(existingOverlay) existingOverlay.remove();
+        
+        const overlay = document.createElement('div');
+        overlay.className = 'password-overlay';
+        overlay.innerHTML = `
+            <div class="password-card">
+                <h3>🔐 加密邮件</h3>
+                <p>《${mail.title}》受密码保护<br>请输入查看密码</p>
+                <input type="password" id="secretPasswordInput" placeholder="输入密码" autocomplete="off">
+                <div class="button-group">
+                    <button id="cancelPwdBtn" class="cancel-btn">取消</button>
+                    <button id="submitPwdBtn">验证并打开</button>
+                </div>
+                <div id="pwdErrorMsg" class="error-msg" style="display:none;">密码错误，请重试</div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+        
+        const input = overlay.querySelector('#secretPasswordInput');
+        const submitBtn = overlay.querySelector('#submitPwdBtn');
+        const cancelBtn = overlay.querySelector('#cancelPwdBtn');
+        const errorDiv = overlay.querySelector('#pwdErrorMsg');
+        
+        // 关闭弹窗并返回到邮件列表（不清除当前文件夹状态）
+        const closeModalAndReturn = () => {
+            overlay.remove();
+            refreshCurrentFolderView();
+        };
+        
+        const verifyHandler = () => {
+            const val = input.value.trim();
+            if (val === mail.password) {
+                // 密码正确，展示日记内容（带返回按钮）
+                const secretHTML = mail.generateSecretContent();
+                document.getElementById('contentBox').innerHTML = secretHTML;
+                overlay.remove();
+                bindReturnButtonsInContent();  // 绑定返回按钮
+            } else {
+                errorDiv.style.display = 'block';
+                input.value = '';
+                input.focus();
+            }
+        };
+        
+        submitBtn.addEventListener('click', verifyHandler);
+        cancelBtn.addEventListener('click', closeModalAndReturn);
+        input.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') verifyHandler();
+        });
+        input.focus();
+    }
+
+    // 初始化左侧菜单及默认状态
+    function initMenuEvents() {
+        const menus = document.querySelectorAll('.menu');
+        menus.forEach(menu => {
+            const txt = menu.innerText;
+            if(txt.includes('收件箱')) menu.setAttribute('data-folder', 'inbox');
+            else if(txt.includes('星标')) menu.setAttribute('data-folder', 'starred');
+            else if(txt.includes('草稿箱')) menu.setAttribute('data-folder', 'drafts');
+            else if(txt.includes('已发送')) menu.setAttribute('data-folder', 'sent');
+            else if(txt.includes('已删除')) menu.setAttribute('data-folder', 'trash');
+        });
+        
+        const allMenus = document.querySelectorAll('.menu');
+        allMenus.forEach(menu => {
+            menu.addEventListener('click', (e) => {
+                allMenus.forEach(m => m.classList.remove('active'));
+                menu.classList.add('active');
+                let folder = menu.getAttribute('data-folder');
+                if (!folder) {
+                    if(menu.innerText.includes('收件箱')) folder = 'inbox';
+                    else if(menu.innerText.includes('星标')) folder = 'starred';
+                    else if(menu.innerText.includes('草稿箱')) folder = 'drafts';
+                    else if(menu.innerText.includes('已发送')) folder = 'sent';
+                    else if(menu.innerText.includes('已删除')) folder = 'trash';
+                    else folder = 'inbox';
+                }
+                currentFolder = folder;
+                renderMailList(currentFolder);
+                setDefaultContentByFolder(currentFolder);
+            });
+        });
+        
+        // 默认激活草稿箱
+        const draftsMenu = Array.from(allMenus).find(m => m.innerText.includes('草稿箱'));
+        if(draftsMenu) {
+            allMenus.forEach(m => m.classList.remove('active'));
+            draftsMenu.classList.add('active');
+            currentFolder = 'drafts';
+            renderMailList('drafts');
+            setDefaultContentByFolder('drafts');
+        } else {
+            currentFolder = 'inbox';
+            renderMailList('inbox');
+            setDefaultContentByFolder('inbox');
+        }
+    }
+    
+    // 页面启动
+    window.addEventListener('DOMContentLoaded', () => {
+        initMenuEvents();
+        // 为已发送里的错误页返回按钮提前绑定（动态内容也会走bindReturnButtons）
+        bindReturnButtonsInContent();
+    });
+</script>
+</body>
+</html>

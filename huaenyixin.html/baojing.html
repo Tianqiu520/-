@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>真相揭晓</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color: #e6f7ff;
+        font-family: "Microsoft YaHei", sans-serif;
+        padding: 60px 40px;
+        line-height: 1.9;
+        overflow-y: auto;
+    }
+    /* 正文：小三号 */
+    .content {
+        font-size: 15px;
+        color: #222;
+        margin-bottom: 22px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 1.2s ease forwards;
+    }
+    /* 逐段延迟 2 秒出现 */
+    .content:nth-child(1) { animation-delay: 0s; }
+    .content:nth-child(2) { animation-delay: 2s; }
+    .content:nth-child(3) { animation-delay: 4s; }
+    .content:nth-child(4) { animation-delay: 6s; }
+    .content:nth-child(5) { animation-delay: 8s; }
+    .content:nth-child(6) { animation-delay: 10s; }
+
+    /* 结尾：一号字体 + 蓝色发光 */
+    .final {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 80px;
+        color: #1890ff;
+        text-shadow: 0 0 12px #1890ff, 0 0 24px #fff;
+        opacity: 0;
+        animation: fadeIn 1.5s ease 12s forwards;
+    }
+
+    /* 渐显动画 */
+    @keyframes fadeIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="content">警察接警的一瞬间你也前往了梧望园，你希望她不要犯傻，为这样一个恶人并不值得付出这样的代价。夜色暗沉，刺耳的警笛声与急救声划破街巷的寂静，车灯在昏暗的夜色里刺目明亮。</div>
+    <div class="content">你赶到的时候她已经被警察押着下楼，她看到你的到来嘴角扯着一丝笑意，冰冷的手铐铐住她的手腕，警员架住她的双臂，将其强硬押解，一步步带至警车旁，用力推入后座，车门重重关上，彻底将她控制带走。</div>
+    <div class="content">另一侧，医护人员抬着担架将被捅刺十几刀的邱实小心翼翼推进救护车车厢内，迅速开展紧急救治。</div>
+    <div class="content">你去拘留所看易然，她面色很好，她拜托你帮忙照顾一下易舒，你欣然答应，她说她知道邱实已经是个植物人后还是有些许不甘，但如果她捅刺的再深一些，命运又将被改写。</div>
+    <div class="content">邱实为2000年麦田奸杀案凶手，他被安置在医院福利机构长期疗养。虽然他不用坐牢，但在沉睡中度过余生，他作为一名老师，从前干过如此丧尽天良的事，现在也在对女性做出伤害，这样的人死不足惜。他将所有的责任都归咎于逃离泥潭的母亲，犯下无法饶恕的罪，他将永远被世人谴责。</div>
+    <div class="content">而被易然销毁的ZROOM中所有成员都被各地警方一一抓获，包括头目GOOSE，耗时良久，但好在结果很好，不过谁也想不到除了邱实这位老师，GOOSE竟是大厂公司的总监，知人知面不知心，每个人都得以重判。</div>
+
+    <div class="final">恭喜你，成功找出了真相</div>
+</body>
+</html>
